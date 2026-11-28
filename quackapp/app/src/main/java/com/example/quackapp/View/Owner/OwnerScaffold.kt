@@ -3,10 +3,13 @@ package com.example.quackapp.View.Owner
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavController
 import com.example.quackapp.Model.NavBarLists
 import com.example.quackapp.View.NavBar
 
+
+var isOwnerMode = false
 /**
  * Provides Navigation Bar to all Owner Screens that use it
  *
@@ -17,6 +20,7 @@ import com.example.quackapp.View.NavBar
  * @param snackbarHost Used in OwnerReservationHistoryScreen to display multiple clickable tabs
  * @param content Applies Padding
  */
+
 @Composable
 fun OwnerScaffold(
     navController: NavController,
@@ -24,10 +28,12 @@ fun OwnerScaffold(
     snackbarHost: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit
 ) {
+    LaunchedEffect(Unit) { isOwnerMode = true }
     Scaffold(
         topBar = topBar,
         snackbarHost = snackbarHost,
         bottomBar = { NavBar(navController, NavBarLists.owner) },
         content = content
     )
+
 }

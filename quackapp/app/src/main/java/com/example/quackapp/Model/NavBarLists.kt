@@ -12,13 +12,14 @@ object NavBarLists {
     val entrant = listOf(
         NavBarItem.EntrantHome,
         NavBarItem.EntrantActiveCampsites,
-        NavBarItem.UserChats,
+        NavBarItem.UserChatList,
         NavBarItem.EntrantProfile
     )
 
     val owner = listOf(
         NavBarItem.OwnerHome,
         NavBarItem.OwnerReservationHistory,
+        NavBarItem.UserChatList,
         NavBarItem.OwnerProfile
     )
 
