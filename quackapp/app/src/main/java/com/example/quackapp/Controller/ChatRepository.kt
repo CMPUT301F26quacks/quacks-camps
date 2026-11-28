@@ -1,23 +1,18 @@
 package com.example.quackapp.Controller
 
 import com.example.quackapp.Model.Admin
-import com.example.quackapp.Model.Campsite
 import com.example.quackapp.Model.Chat
 import com.example.quackapp.Model.Message
-import com.example.quackapp.Model.Reservation
-import com.example.quackapp.Model.ReservationStatus
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Source
-import kotlin.collections.emptyList
 
 /**
  * Repository responsible for creating, retrieving and managing
  * chats and messages in Firebase.
  *
- * Each chat is associated with a campsite reservation, allowing for
- * messaging between the campsite owner and entrant.
+ * Each chat is associated with a Campsite Entrant and a Campsite Owner
  *
  * Supports US 01.14.01, 02.12.01, and 03.12.01
  */
@@ -26,99 +21,70 @@ object ChatRepository {
     /**
      * Retrieves an existing chat or creates a new one for a confirmed reservation.
      *
-     * @param reservationId ID of the associated reservation
+     * @param entrantId: Device ID of Entrant
+     * @param ownerId: Device ID of Owner,
      * @param deviceId Device ID of the user requesting the chat
      * @param onSuccess Called with the retrieved/created chat
      * @param onFail Called if chat retrieval fails
      */
     fun getOrCreateChat(
-        reservationId: String,
+        entrantId: String,
+        ownerId: String,
         deviceId: String,
         onSuccess: (Chat) -> Unit,
         onFail: (Exception) -> Unit
     ) {
 
-        val database = FirebaseFirestore.getInstance()
+        val participants = listOf(entrantId, ownerId)
 
-        val chatRef = database.collection("chats")
-            .document(reservationId)
+        //Prevents User's from switching from ex: Entrant --> Owner on the same device id and messaging themselves
+        if (entrantId.isBlank() || ownerId.isBlank() || entrantId == ownerId) {
+            return
+        }
 
-        val reservationRef = database.collection("reservations")
-            .document(reservationId)
+        val chats = FirebaseFirestore.getInstance().collection("chats")
 
-        // firebase transaction allows firebase to retry an operation if the document is changing
-        // while being worked on, so chats don't override each other
-        database.runTransaction { transaction ->
-            // check whether a chat already exists
-            val chatDocument = transaction.get(chatRef)
+        //check whether or not a chat already exists between the two users
+        chats.whereEqualTo("entrantId", entrantId)
+            .whereEqualTo("ownerId", ownerId)
+            .limit(1)
+            .get(Source.SERVER)
+            .addOnSuccessListener { snapshot ->
 
-            if (chatDocument.exists()) {
+                val existingChat = snapshot.documents
+                    .firstOrNull()
+                    ?.toObject(Chat::class.java)
 
-                val chat = chatDocument.toObject(Chat::class.java)
-                    ?: throw Exception("Unable to load chat")
-
-                if (deviceId !in chat.participantIds) {
-                    throw Exception("You are not a participant in this chat")
+                if (existingChat != null) {
+                    onSuccess(existingChat)
+                    return@addOnSuccessListener
                 }
 
-                return@runTransaction chat
-            }
+                //firebase creates the document ID
+                val chatRef = chats.document()
 
-            // retrieves the reservation associated with the chat
-            val reservation = transaction.get(reservationRef)
-                .toObject(Reservation::class.java)
-                ?: throw Exception("Reservation not found")
-
-            if (reservation.status != ReservationStatus.CONFIRMED) {
-                throw Exception("Reservation must be confirmed")
-            }
-
-            val campsiteRef = database.collection("campsites")
-                .document(reservation.campsiteId)
-
-            val campsite = transaction.get(campsiteRef)
-                .toObject(Campsite::class.java)
-                ?: throw Exception("Campsite not found")
-
-            val entrantId = reservation.entrantDeviceId
-            val ownerId = campsite.ownerId
-
-            val participants = listOf(entrantId, ownerId)
-
-            // only reservation participants can create the chat
-            if (deviceId !in participants) {
-                throw Exception("You are not a participant in this reservation")
-            }
-
-            val chat = Chat(
-                chatId = reservationId,
-                reservationId = reservationId,
-                campsiteId = reservation.campsiteId,
-                entrantId = entrantId,
-                ownerId = ownerId,
-                participantIds = participants
-            )
-
-            transaction.set(
-                chatRef,
-                mapOf(
-                    "chatId" to chat.chatId,
-                    "reservationId" to chat.reservationId,
-                    "campsiteId" to chat.campsiteId,
-                    "entrantId" to chat.entrantId,
-                    "ownerId" to chat.ownerId,
-                    "participantIds" to chat.participantIds,
-                    "lastMessage" to "",
-                    "lastMessageTimestamp" to null,
-                    "created" to FieldValue.serverTimestamp()
+                val chat = Chat(
+                    chatId = chatRef.id,
+                    entrantId = entrantId,
+                    ownerId = ownerId,
+                    participantIds = participants
                 )
-            )
 
-            chat
-
-        }
-            .addOnSuccessListener { chat -> onSuccess(chat) }
-            .addOnFailureListener { exception -> onFail(exception)}
+                chatRef.set(
+                    mapOf(
+                        "entrantId" to chat.entrantId,
+                        "ownerId" to chat.ownerId,
+                        "participantIds" to chat.participantIds,
+                        "lastMessage" to "",
+                        "lastMessageSender" to "",
+                        "lastMessageTimestamp" to null,
+                        "created" to FieldValue.serverTimestamp()
+                    )
+                )
+                    .addOnSuccessListener { onSuccess(chat) }
+                    .addOnFailureListener { exception -> onFail(exception) }
+            }
+            .addOnFailureListener { exception -> onFail(exception) }
     }
 
 
@@ -242,7 +208,7 @@ object ChatRepository {
     /**
      * Sends a text message within a chat and updates its summary.
      *
-     * Only participants associated with a confirmed reservation may send messages.
+     *
      * The recipient of the message is determined based on the chat participants' device IDs.
      *
      * @param chatId Conversation receiving the message
@@ -285,7 +251,7 @@ object ChatRepository {
             if (senderId !in chat.participantIds) {
                 throw Exception("You are not a participant in this chat")
             }
-
+/*
             val reservationRef = database.collection("reservations")
                 .document(chat.reservationId)
 
@@ -310,6 +276,8 @@ object ChatRepository {
             ) {
                 throw Exception("Chat participants no longer match reservation")
             }
+
+ */
 
             // determines message recipient
             val recipientId = when (senderId) {
@@ -338,6 +306,7 @@ object ChatRepository {
                 chatRef,
                 mapOf(
                     "lastMessage" to messageText,
+                    "lastMessageSender" to senderId,
                     "lastMessageTimestamp" to FieldValue.serverTimestamp()
                 )
             )

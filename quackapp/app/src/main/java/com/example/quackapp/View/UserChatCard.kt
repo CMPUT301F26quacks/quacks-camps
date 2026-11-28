@@ -25,6 +25,17 @@ import com.example.quackapp.Controller.UserRepository
 import com.example.quackapp.Model.Chat
 import java.text.SimpleDateFormat
 
+/**
+ * Shows info about a chat room to either Entrant or Owner
+ *
+ * Shows the other user in the chat room's name
+ * Last message sent in that chat, along with its timestamp and sender
+ *
+ * @param chat inputted chat to show info about
+ * @param deviceId device ID of the current user, used to find the other user's ID in that chat room
+ * @param onClick called when the card is clicked
+ * @param modifier modifier applied to that card
+ */
 @Composable
 fun UserChatCard(
     chat: Chat,
@@ -37,6 +48,7 @@ fun UserChatCard(
 
     var name by remember(otherUserId) { mutableStateOf("") }
 
+    //Get other User's ID
     LaunchedEffect(otherUserId) {
         UserRepository.getUser(
             deviceId = otherUserId,
@@ -45,6 +57,19 @@ fun UserChatCard(
             },
             onFail = { name = "" }
         )
+    }
+
+
+    var lastMessageSenderName by remember(chat.lastMessageSender) { mutableStateOf("") }
+    //Uses the ID of the sender who sent the last message to get their name (shown in card)
+    LaunchedEffect(chat.lastMessageSender) {
+        if (chat.lastMessageSender.isNotBlank()) {
+            UserRepository.getUser(
+                deviceId = chat.lastMessageSender,
+                onResult = { user -> lastMessageSenderName = user?.name ?: "Unknown user" },
+                onFail = { lastMessageSenderName = "Unknown user" }
+            )
+        }
     }
 
     Card(
@@ -56,6 +81,7 @@ fun UserChatCard(
         shape = RoundedCornerShape(20.dp),
         modifier = modifier
             .fillMaxWidth(),
+
         elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
     ) {
         //Chat Card Summary Details
@@ -82,12 +108,14 @@ fun UserChatCard(
                     )
                 }
             }
+            if (chat.lastMessage.isNotBlank()) {
                 //Last Message sent in chat
                 Text(
-                    text = "${name}: ${chat.lastMessage}",
+                    text = "${lastMessageSenderName}: ${chat.lastMessage}",
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.padding(top = 6.dp)
                 )
+            }
 
         }
     }
