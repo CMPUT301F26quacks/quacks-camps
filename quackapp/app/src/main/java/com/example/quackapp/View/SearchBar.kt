@@ -50,7 +50,7 @@ fun SearchBar(
         shape = RoundedCornerShape(28.dp),
         placeholder = { Text(
             searchBarText,
-            fontSize = 14.sp
+            fontSize = 12.sp
         ) },
         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
         trailingIcon = {

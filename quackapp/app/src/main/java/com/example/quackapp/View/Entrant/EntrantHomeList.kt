@@ -119,7 +119,7 @@ fun EntrantHomeList(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item{
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(20.dp))
         }
         item {
             Row(verticalAlignment = Alignment.CenterVertically){

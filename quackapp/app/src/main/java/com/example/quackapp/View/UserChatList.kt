@@ -1,10 +1,12 @@
 package com.example.quackapp.View
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -21,11 +23,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.quackapp.Controller.ChatRepository
 import com.example.quackapp.Controller.DeviceIdGetter
 import com.example.quackapp.Model.Chat
+import com.example.quackapp.R
 import com.example.quackapp.View.Entrant.EntrantScaffold
 import com.example.quackapp.View.Owner.OwnerScaffold
 import com.example.quackapp.View.Owner.isOwnerMode
@@ -94,11 +99,20 @@ fun UserChatList (
         ) {
 
             item {
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(20.dp))
             }
             item {
                 //Search Bar to search for chat rooms
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    Image(
+                        painter = painterResource(id = R.drawable.duck),
+                        contentDescription = "Logo",
+                        modifier = Modifier.size(40.dp),
+                        contentScale = ContentScale.Crop
+                    )
+
+                    Spacer(modifier = Modifier.width(10.dp))
+
                     SearchBar(
                         query = query,
                         whenQueryChanges = { query = it },

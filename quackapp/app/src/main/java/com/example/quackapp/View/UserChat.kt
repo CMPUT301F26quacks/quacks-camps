@@ -162,7 +162,7 @@ fun UserChat(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        tint = Color.Black,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         contentDescription = "Back button"
                     )
                 }
