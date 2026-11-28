@@ -3,9 +3,7 @@ package com.example.quackapp.Controller
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.layout.FirstBaseline
 import androidx.lifecycle.ViewModel
-import androidx.test.platform.device.DeviceController
 import com.example.quackapp.Model.AppNotification
 import com.example.quackapp.Model.Chat
 import com.example.quackapp.Model.NotificationRepository
@@ -169,7 +167,6 @@ class AdminCommunicationLogsController : ViewModel() {
 
                         loadUserName(chat.entrantId)
 
-                        loadCampsiteName(chat.campsiteId)
                     }
                 }
             },

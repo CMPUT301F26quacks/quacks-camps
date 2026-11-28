@@ -302,7 +302,6 @@ private fun ChatLogs(
                         ChatLogCard(
                             chat = chat,
                             userNames = viewModel.userNames,
-                            campsiteNames = viewModel.campsiteNames,
                             onClick = {
                                 navController.navigate("AdminConversation/${chat.chatId}")
                             }
@@ -322,15 +321,12 @@ private fun ChatLogs(
 fun ChatLogCard(
     chat: Chat,
     userNames: Map<String, String>,
-    campsiteNames: Map<String, String>,
     onClick: () -> Unit
 ) {
 
     val ownerName = userNames[chat.ownerId] ?: chat.ownerId
 
     val entrantName = userNames[chat.entrantId] ?: chat.entrantId
-
-    val campsiteName = campsiteNames[chat.campsiteId] ?: chat.campsiteId
 
     val timestamp = chat.lastMessageTimestamp ?: chat.created
 
@@ -363,7 +359,7 @@ fun ChatLogCard(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = campsiteName,
+                text = "$ownerName --- $entrantName",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )

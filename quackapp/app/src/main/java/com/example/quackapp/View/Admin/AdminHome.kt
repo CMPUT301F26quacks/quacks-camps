@@ -66,6 +66,8 @@ fun AdminHome(
             onManageCampsites = { navController.navigate("AdminCampsites") },
             onManageMedia = { navController.navigate("AdminImageGallery") },
             onManageUsers = { navController.navigate("AdminProfiles") },
+            onManageMessages = { navController.navigate("AdminCommunicationLogs/messages") },
+            onAllNotifications = { navController.navigate("AdminCommunicationLogs/notifications") },
             onSwitchProfile = { route -> navController.navigate(route) }
         )
     }

@@ -69,6 +69,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.navigation.runtime.ktx)
     //implementation(libs.androidx.navigation.testing)
     //implementation(libs.androidx.ui.test.junit4)
     implementation(libs.androidx.ui)
