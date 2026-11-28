@@ -39,6 +39,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.quackapp.Controller.AdminController
 import com.example.quackapp.Model.Campsite
+import com.example.quackapp.ui.theme.AdminBlue
+import com.example.quackapp.ui.theme.AdminYellow
 
 /**
  * Admin "Manage Campsites" screen: a searchable list of every campsite in the app.

@@ -12,7 +12,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -21,15 +20,7 @@ import androidx.navigation.NavController
 import com.example.quackapp.Model.NavBarLists
 import com.example.quackapp.R
 import com.example.quackapp.View.NavBar
-
-/** Orange used for admin titles and buttons in the mockup. */
-val AdminOrange = Color(0xFFF16B00)
-
-/** Yellow used for the stats box and logo text. */
-val AdminYellow = Color(0xFFF2BA00)
-
-/** Blue used for list cards and the Switch Profile button. */
-val AdminBlue = Color(0xFF2196F3)
+import com.example.quackapp.ui.theme.AdminOrange
 
 /**
  * Provides the admin navigation bar (NavBarLists.admin) to all Admin screens.

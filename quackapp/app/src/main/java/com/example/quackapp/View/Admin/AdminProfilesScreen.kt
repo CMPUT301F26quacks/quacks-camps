@@ -42,6 +42,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.quackapp.Controller.AdminController
 import com.example.quackapp.Model.User
+import com.example.quackapp.ui.theme.AdminBlue
 
 /**
  * Screen for searching entrant and owner profiles by name, viewing their details,

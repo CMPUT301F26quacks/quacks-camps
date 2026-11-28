@@ -49,6 +49,7 @@ import com.example.quackapp.Controller.AdminController
 import com.example.quackapp.Controller.imageGalleryItems
 import com.example.quackapp.Model.Campsite
 import com.example.quackapp.R
+import com.example.quackapp.ui.theme.AdminYellow
 
 /**
  * Admin "Image Gallery" screen (Manage Uploaded Media in the mockup).

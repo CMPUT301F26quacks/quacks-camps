@@ -35,6 +35,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.quackapp.Controller.AdminReviewController
 import com.example.quackapp.Model.Review
+import com.example.quackapp.ui.theme.AdminBlue
+import com.example.quackapp.ui.theme.AdminOrange
 
 /**
  * Admin screen listing every rating and review on one campsite, with buttons to remove them.

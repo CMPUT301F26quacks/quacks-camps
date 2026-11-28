@@ -36,6 +36,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.quackapp.Controller.AdminController
 import com.example.quackapp.R
+import com.example.quackapp.ui.theme.AdminBlue
+import com.example.quackapp.ui.theme.AdminOrange
+import com.example.quackapp.ui.theme.AdminYellow
 
 /**
  * Starting screen for admins (matches the "Admin Home" frame in the Halfway UI mockup).
