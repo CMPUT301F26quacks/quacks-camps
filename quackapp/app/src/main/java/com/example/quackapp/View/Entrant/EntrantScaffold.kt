@@ -3,11 +3,11 @@ package com.example.quackapp.View.Entrant
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavController
 import com.example.quackapp.Model.NavBarLists
 import com.example.quackapp.View.NavBar
+import com.example.quackapp.View.Owner.isOwnerMode
 
 /**
  * Provides Navigation Bar to all Entrant Screens that use it
@@ -26,6 +26,7 @@ fun EntrantScaffold(
     snackbarHost: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit
 ) {
+    LaunchedEffect(Unit) { isOwnerMode = false }
     Scaffold(
         topBar = topBar,
         snackbarHost = snackbarHost,

@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import com.example.quackapp.Controller.ChatRepository
 import com.example.quackapp.Controller.DeviceIdGetter
 import com.example.quackapp.Controller.EntrantDetailedCampsiteController
 import com.example.quackapp.Controller.UserRepository
@@ -571,7 +572,7 @@ fun EntrantDetailedCampsite(
                             color = Color(0xFFF16B00)
                         )
 
-                        OwnerSection(ownerId = campsite.ownerId)
+                        OwnerSection(ownerId = campsite.ownerId, navController = navController)
 
                         /*
                         Text(
@@ -585,6 +586,7 @@ fun EntrantDetailedCampsite(
                     }
                 }
             }
+            //Back Button
             IconButton(
                 onClick = { navController.popBackStack() },
                 modifier = Modifier
@@ -651,9 +653,17 @@ fun EntrantDetailedCampsite(
 
 
 @Composable
-fun OwnerSection(ownerId: String, modifier: Modifier = Modifier) {
+fun OwnerSection(
+    ownerId: String,
+    navController: NavController,
+    modifier: Modifier = Modifier)
+{
+
     var imageUrl by remember(ownerId) { mutableStateOf("") }
     var name by remember(ownerId) { mutableStateOf("") }
+
+    var isOpeningChat by remember(ownerId) { mutableStateOf(false) }
+    var errorOpeningChat by remember(ownerId) { mutableStateOf<String?>(null) }
 
     LaunchedEffect(ownerId) {
         if (ownerId.isNotBlank()) {
@@ -693,7 +703,7 @@ fun OwnerSection(ownerId: String, modifier: Modifier = Modifier) {
                 .background(Color.LightGray)
         )
             }
-        Column(){
+        Column() {
             Text(
                 text = name,
                 color = Color(0xFFF2BA00),
@@ -703,8 +713,44 @@ fun OwnerSection(ownerId: String, modifier: Modifier = Modifier) {
                 text = "Message",
                 textDecoration = TextDecoration.Underline,
                 color = Color(0xFFF2BA00),
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier
+                    .clickable(enabled = !isOpeningChat) {
+                        isOpeningChat = true
+                        errorOpeningChat = null
+
+                        //Gets Device ID of Entrant
+                        DeviceIdGetter.getDeviceId(
+                            //If Device ID is found then
+                            onSuccess = { entrantId ->
+                                //Either gets existing chat or creates a chat
+                                ChatRepository.getOrCreateChat(
+                                    entrantId = entrantId,
+                                    ownerId = ownerId,
+                                    deviceId = entrantId,
+                                    //If chat is gotten or created then navigate to the chat room
+                                    onSuccess = { chat ->
+                                        isOpeningChat = false
+                                        navController.navigate("chat/${chat.chatId}")
+                                    },
+
+                                    //If chat cannot be gotten or created then display error message
+                                    onFail = { exception ->
+                                        isOpeningChat = false
+                                        errorOpeningChat = exception.message ?: "Can't open chat"
+                                    }
+                                )
+                            },
+                            //If Device ID is not found then do not open chat
+                            onFail = {
+                                isOpeningChat = false
+                            }
+                        )
+                    }
+                    .testTag("messageOwnerButton")
             )
+            errorOpeningChat?.let { Text(text = it, color = Color.Red) }
+
         }
 
 
