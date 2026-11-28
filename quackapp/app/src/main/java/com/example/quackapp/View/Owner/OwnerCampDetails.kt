@@ -68,35 +68,28 @@ fun OwnerCampDetails(
 
     var showNotificationDialog by remember { mutableStateOf(false) }
 
-    Scaffold(
+    OwnerScaffold(
+        navController = navController,
         topBar = {
             Surface(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 24.dp, start = 24.dp, end = 24.dp, bottom = 8.dp),
+                        .padding(top = 24.dp, start = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-
-                    Text(text = "Campsite Details", fontSize = 36.sp)
                     IconButton(
-                        modifier = Modifier.testTag("backButton"),
-                        colors = iconButtonColors(
-                            containerColor = Color(0xFFFF9800),
-                            contentColor = Color.White,
-                            disabledContainerColor = Color.Gray,
-                            disabledContentColor = Color.LightGray
-                        ),
-                        onClick = { navController.popBackStack() }
+                        onClick = { navController.popBackStack() },
+                        modifier = Modifier.testTag("backButton")
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "On click go back"
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            contentDescription = "Back button"
                         )
                     }
+                    Text(text = "Campsite Details", fontSize = 32.sp)
                 }
-
             }
         }
     ) { innerPadding ->

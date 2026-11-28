@@ -23,13 +23,16 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -93,43 +96,55 @@ fun OwnerCreateCamp(
             navController.popBackStack()
         }
     }
-
+    OwnerScaffold(
+        navController = navController,
+        topBar = {
+            Surface(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        top = 24.dp,
+                        start = 8.dp
+                    )
+                ) {
+                    Row() {
+                        IconButton(
+                            onClick = { navController.popBackStack() },
+                            modifier = Modifier.testTag("backButton")
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                contentDescription = "Back button"
+                            )
+                        }
+                        Text(
+                            text = "Register Campsite",
+                            fontSize = 32.sp
+                        )
+                    }
+                    Text("* signifies required field", color = Color.Red, modifier = Modifier.padding(start = 8.dp))
+                }
+            }
+        }
+    ) { innerPadding ->
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(innerPadding)
+            .padding(horizontal = 16.dp)
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.Center,
 
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp)
-        ){
-            Text(
-                text = "Register Campsite",
-                fontSize = 32.sp
-            )
+        ) {
 
-            Button(
-                onClick = {
-                    navController.popBackStack()
-                },
-                colors = ButtonDefaults.buttonColors(Color(0xFFFF9800)),
-                modifier = Modifier.testTag("backButton") // for testing
-            ) {
-                Text("Back")
-            }
-        }
-        Text("* signifies required field", color = Color.Red)
         Text(text = buildAnnotatedString {
             append("Name ")
             withStyle(style = SpanStyle(color = Color.Red)) {
                 append("*")
             }
-            }
+        }
         )
         OutlinedTextField(
             value = viewModel.name,
@@ -225,7 +240,7 @@ fun OwnerCreateCamp(
                         enabled = viewModel.features.size > 1,
                         colors = ButtonDefaults.buttonColors(Color(0xFFFF0000)),
                         modifier = Modifier.testTag("deleteAmenity${index + 1}")
-                        )
+                    )
                     { Text("X") }
                 }
             }
@@ -237,7 +252,7 @@ fun OwnerCreateCamp(
                     .fillMaxWidth()
                     .testTag("addAmenity"),
                 colors = ButtonDefaults.buttonColors(Color(0xFFFF9800)),
-                ) {
+            ) {
                 Text("Add Amenity")
             }
         }
@@ -257,7 +272,7 @@ fun OwnerCreateCamp(
                         enabled = viewModel.rules.size > 1,
                         colors = ButtonDefaults.buttonColors(Color(0xFFFF0000)),
                         modifier = Modifier.testTag("deleteRule${index+1}")
-                        ) { Text("X") }
+                    ) { Text("X") }
                 }
             }
             Button(
@@ -268,7 +283,7 @@ fun OwnerCreateCamp(
                     .fillMaxWidth()
                     .testTag("addRule"),
                 colors = ButtonDefaults.buttonColors(Color(0xFFFF9800)),
-                ) {
+            ) {
                 Text("Add Rule")
             }
         }
@@ -283,7 +298,7 @@ fun OwnerCreateCamp(
             startLoc = null
         )
 
-        Text("Promotional Image (Optional)")
+        Text("Promotional Image")
         Box(
             modifier = Modifier
                 .padding(4.dp)
@@ -368,7 +383,7 @@ fun OwnerCreateCamp(
                 .fillMaxWidth()
                 .testTag("submitButton"),
             colors = ButtonDefaults.buttonColors(Color(0xFFFF9800)),
-            ) {
+        ) {
             if (status is SaveStatus.Saving) {
                 CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             } else {
@@ -378,6 +393,8 @@ fun OwnerCreateCamp(
 
 
     }
+    }
+
 }
 @Composable
 fun Tag(

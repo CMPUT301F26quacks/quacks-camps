@@ -97,12 +97,12 @@ fun OwnerHome(
         topBar = {
             Surface(modifier = Modifier.fillMaxWidth()) {
                 Column {
-
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 24.dp, start = 24.dp, end = 24.dp, bottom = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                            .padding(top = 24.dp, start = 24.dp, end = 24.dp, bottom = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column() {
                             Text(text = "Campsites", fontSize = 36.sp)
@@ -113,7 +113,11 @@ fun OwnerHome(
                             )
                         }
                         if (requests.isNotEmpty()) {
-                            Button(onClick = { showRequests = true }) {
+                            Button(
+                                colors = ButtonDefaults.buttonColors(Color(0xFFFFC107)),
+                                onClick = { showRequests = true },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 1.dp)
+                            ) {
                                 Text("Requests (${requests.size})")
                             }
                         }
@@ -320,19 +324,33 @@ fun OwnerHome(
                         onDismissRequest = { showRequests = false },
                         title = { Text("Lottery requests") },
                         text = {
-                            LazyColumn {
-                                items(requests, key = { it.requestId }) { req ->
-                                    Column(Modifier.padding(vertical = 8.dp)) {
-                                        Text("Add \"${req.campName}\" to a lottery?")
-                                        Row {
-                                            TextButton(onClick = { viewModel.approve(req) }) { Text("Approve") }
-                                            TextButton(onClick = { viewModel.decline(req) }) { Text("Decline") }
+                            Column() {
+                                Text("Other owner(s) want to use your camp in a lottery")
+                                Spacer(Modifier.height(4.dp))
+                                LazyColumn {
+                                    items(requests, key = { it.requestId }) { req ->
+                                        Column(Modifier.padding(vertical = 8.dp)) {
+                                            Text("Add \"${if(req.campName.length > 12) req.campName.take(12) + "..." else req.campName}\" to a lottery?")
+                                            Row {
+                                                TextButton(onClick = { viewModel.approve(req) }) {
+                                                    Text(
+                                                        "Approve",
+                                                        color = Color(0xFF08AB00)
+                                                    )
+                                                }
+                                                TextButton(onClick = { viewModel.decline(req) }) {
+                                                    Text(
+                                                        "Decline",
+                                                        color = Color(0xFFFF0000)
+                                                    )
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             }
                         },
-                        confirmButton = { TextButton(onClick = { showRequests = false }) { Text("Close") } }
+                        confirmButton = { TextButton(onClick = { showRequests = false }) { Text("Close", color = Color(0xFFFF9800)) } }
                     )
                 }
             }
@@ -454,7 +472,7 @@ fun CampRow(
                             .testTag("delete${campsite.name}")
                     )
                     Text(
-                        text = "QR Code",
+                        text = "QR",
                         fontSize = 16.sp,
                         color = Color.White,
                         modifier = Modifier

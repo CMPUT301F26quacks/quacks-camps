@@ -20,6 +20,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults.iconButtonColors
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -73,36 +74,46 @@ fun OwnerCreateLottery(
             navController.popBackStack()
         }
     }
-
-    Column(modifier = Modifier.fillMaxSize()) {
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 24.dp, start = 16.dp, end = 16.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(text = "${viewModel.name} Lottery", fontSize = 36.sp)
-            IconButton(
-                colors = iconButtonColors(
-                    containerColor = Color(0xFFFF9800),
-                    contentColor = Color.White,
-                    disabledContainerColor = Color.Gray,
-                    disabledContentColor = Color.LightGray
-                ),
-                onClick = { navController.popBackStack() },
-                modifier = Modifier.testTag("backButton")
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "On click go back"
-                )
+    OwnerScaffold(
+        navController = navController,
+        topBar = {
+            Surface(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            top = 24.dp,
+                            start = 8.dp
+                        )
+                ) {
+                    Row() {
+                        IconButton(
+                            onClick = { navController.popBackStack() },
+                            modifier = Modifier.testTag("backButton")
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                contentDescription = "Back button"
+                            )
+                        }
+                        Text(
+                            text = "${viewModel.name} Lottery",
+                            fontSize = 32.sp
+                        )
+                    }
+                    Text("* signifies required field", color = Color.Red, modifier = Modifier.padding(start = 8.dp))
+                }
             }
         }
-
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.Center) {
-            Text("* signifies required field", color = Color.Red)
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.Center
+        ) {
             Text(text = buildAnnotatedString {
                 append("Registration Period ")
                 withStyle(style = SpanStyle(color = Color.Red)) {
@@ -133,7 +144,9 @@ fun OwnerCreateLottery(
                 label = "Booking dates",
                 startMillis = viewModel.bookingStart,
                 endMillis = viewModel.bookingEnd,
-                onRangeSelected = { s, e -> viewModel.bookingStart = s; viewModel.bookingEnd = e },
+                onRangeSelected = { s, e ->
+                    viewModel.bookingStart = s; viewModel.bookingEnd = e
+                },
                 minDateMillis = (viewModel.registrationEnd?.plus(86400000))
                     ?: todayUtcMillis(), // 86400000 is one day in milliseconds
                 modifier = Modifier.testTag("bookingDates")
@@ -145,7 +158,8 @@ fun OwnerCreateLottery(
                     append("Number of Winners ")
                     withStyle(style = SpanStyle(color = Color.Red)) {
                         append("*")
-                    } },
+                    }
+                },
                 fontSize = 24.sp
             )
             OutlinedTextField(
@@ -219,6 +233,7 @@ fun OwnerCreateLottery(
                     Text("Submit")
                 }
             }
+
         }
     }
 }
