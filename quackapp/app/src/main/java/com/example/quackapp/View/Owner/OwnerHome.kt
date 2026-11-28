@@ -97,11 +97,10 @@ fun OwnerHome(
         topBar = {
             Surface(modifier = Modifier.fillMaxWidth()) {
                 Column {
-
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 24.dp, start = 24.dp, end = 24.dp, bottom = 8.dp),
+                            .padding(top = 24.dp, start = 24.dp, end = 24.dp, bottom = 4.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -473,7 +472,7 @@ fun CampRow(
                             .testTag("delete${campsite.name}")
                     )
                     Text(
-                        text = "QR Code",
+                        text = "QR",
                         fontSize = 16.sp,
                         color = Color.White,
                         modifier = Modifier

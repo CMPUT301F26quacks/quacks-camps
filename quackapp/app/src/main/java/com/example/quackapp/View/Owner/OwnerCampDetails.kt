@@ -68,15 +68,15 @@ fun OwnerCampDetails(
 
     var showNotificationDialog by remember { mutableStateOf(false) }
 
-    Scaffold(
+    OwnerScaffold(
+        navController = navController,
         topBar = {
             Surface(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 24.dp, start = 24.dp, end = 24.dp, bottom = 8.dp),
+                        .padding(top = 24.dp, start = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     IconButton(
                         onClick = { navController.popBackStack() },
@@ -88,10 +88,8 @@ fun OwnerCampDetails(
                             contentDescription = "Back button"
                         )
                     }
-                    Text(text = "Campsite Details", fontSize = 36.sp)
-
+                    Text(text = "Campsite Details", fontSize = 32.sp)
                 }
-
             }
         }
     ) { innerPadding ->

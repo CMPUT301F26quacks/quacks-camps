@@ -78,29 +78,40 @@ class OwnerEditLotteryController(savedStateHandle: SavedStateHandle): ViewModel(
     init {
         viewModelScope.launch {
             try {
-                val campsite = campsiteRef.document(campsiteId).get().await().toObject(Campsite::class.java)
-                if (campsite != null) {
-                    // If this file is active, a lottery must exist
-                    lotteryId = campsite.lotteryId!!
-                    availabilityStart = campsite.availability[0]
-                    availabilityEnd = campsite.availability.last()
-                } else {
+                val campsite = campsiteRef.document(campsiteId).get().await()
+                    .toObject(Campsite::class.java)
+                if (campsite == null) {
                     _status.value = SaveStatus.Error("Campsite not found")
+                    return@launch
                 }
-                val lottery = lotteryRef.document(lotteryId).get().await().toObject(Lottery::class.java)
-                registrationStart = lottery!!.registrationPeriodStart
+                val id = campsite.lotteryId
+                if (id.isNullOrEmpty()) {
+                    _status.value = SaveStatus.Error("This campsite isn't in a lottery")
+                    return@launch
+                }
+                lotteryId = id
+                availabilityStart = campsite.availability.firstOrNull()
+                availabilityEnd = campsite.availability.lastOrNull()
+
+                val lottery = lotteryRef.document(id).get().await()
+                    .toObject(Lottery::class.java)
+                if (lottery == null) {
+                    _status.value = SaveStatus.Error("Lottery not found")
+                    return@launch
+                }
+                registrationStart = lottery.registrationPeriodStart
                 registrationEnd = lottery.registrationPeriodEnd
                 bookingStart = lottery.bookingPeriodStart
                 bookingEnd = lottery.bookingPeriodEnd
-                lottery.optionalWaitlistCapacity?.let{
-                    waitlistCap = lottery.optionalWaitlistCapacity.toString()
-                }
+                lottery.optionalWaitlistCapacity?.let { waitlistCap = it.toString() }
                 numWinners = lottery.numLotteryWinners.toString()
-                for (campId in lottery.campIds){
-                    val campsite: Campsite? = campsiteRef.document(campId).get().await().toObject(Campsite::class.java)
-                    campsites.add(campsite!!)
-                    names = names + campsite.name
+
+                // skip camps that no longer exist instead of failing the whole load
+                val loaded = lottery.campIds.mapNotNull { campId ->
+                    campsiteRef.document(campId).get().await().toObject(Campsite::class.java)
                 }
+                campsites.addAll(loaded)
+                names = loaded.map { it.name }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

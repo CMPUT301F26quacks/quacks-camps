@@ -100,25 +100,31 @@ fun OwnerCreateCamp(
         navController = navController,
         topBar = {
             Surface(modifier = Modifier.fillMaxWidth()) {
-                Row(
+                Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-//                        .padding(top = 8.dp)
-                ){
-                    IconButton(
-                        onClick = { navController.popBackStack() },
-                        modifier = Modifier.testTag("backButton")
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            contentDescription = "Back button"
+                    .fillMaxWidth()
+                    .padding(
+                        top = 24.dp,
+                        start = 8.dp
+                    )
+                ) {
+                    Row() {
+                        IconButton(
+                            onClick = { navController.popBackStack() },
+                            modifier = Modifier.testTag("backButton")
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                contentDescription = "Back button"
+                            )
+                        }
+                        Text(
+                            text = "Register Campsite",
+                            fontSize = 32.sp
                         )
                     }
-                    Text(
-                        text = "Register Campsite",
-                        fontSize = 32.sp
-                    )
+                    Text("* signifies required field", color = Color.Red, modifier = Modifier.padding(start = 8.dp))
                 }
             }
         }
@@ -127,13 +133,12 @@ fun OwnerCreateCamp(
         modifier = Modifier
             .fillMaxSize()
             .padding(innerPadding)
-            .padding(16.dp)
+            .padding(horizontal = 16.dp)
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.Center,
 
         ) {
 
-        Text("* signifies required field", color = Color.Red)
         Text(text = buildAnnotatedString {
             append("Name ")
             withStyle(style = SpanStyle(color = Color.Red)) {
@@ -293,7 +298,7 @@ fun OwnerCreateCamp(
             startLoc = null
         )
 
-        Text("Promotional Image (Optional)")
+        Text("Promotional Image")
         Box(
             modifier = Modifier
                 .padding(4.dp)
