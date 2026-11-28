@@ -20,7 +20,7 @@ import com.google.firebase.firestore.ListenerRegistration
  */
 class AdminConversationController(
     savedStateHandle: SavedStateHandle
-) : ViewModel {
+) : ViewModel() {
 
     private val chatId: String = checkNotNull(savedStateHandle["chatId"])
 
@@ -38,6 +38,7 @@ class AdminConversationController(
         private set
 
     var userNames by mutableStateOf<Map<String, String>>(emptyMap())
+        private set
 
     private val requestedUserIds = mutableSetOf<String>()
 
@@ -116,7 +117,7 @@ class AdminConversationController(
 
             onListening = { registration ->
 
-                if (!cleared) {
+                if (cleared) {
                     registration.remove()
                 } else {
                     listener = registration
@@ -126,7 +127,67 @@ class AdminConversationController(
             onFail = {exception -> handleError(exception)}
 
         )
+    }
 
+    /**
+     * Retrieves the display name associated with a device ID.
+     *
+     * @param deviceId Device ID of the user
+     */
+    private fun loadUserName(deviceId: String) {
+
+        if (deviceId.isBlank()) {
+            return
+        }
+
+        if (!requestedUserIds.add(deviceId)) {
+            return
+        }
+
+        UserRepository.getUser(
+
+            deviceId = deviceId,
+
+            onResult = { user ->
+
+                if (!cleared) {
+
+                    val name = user?.name
+
+                    if (!name.isNullOrBlank()) {
+
+                        userNames = userNames + (deviceId to name)
+
+                    }
+                }
+            },
+
+            onFail = {}
+
+        )
+    }
+
+    /**
+     * Updates the error state when message retrieval fails.
+     */
+    private fun handleError(exception: Exception) {
+
+        if (!cleared) {
+
+            errorMessage = exception.message?: "Unable to load conversation"
+
+            isLoading = false
+
+        }
+    }
+
+    /**
+     * Removes the active Firebase message listener.
+     */
+    override fun onCleared() {
+        cleared = true
+        listener?.remove()
+        super.onCleared()
     }
 
 }

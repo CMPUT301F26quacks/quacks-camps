@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,20 +24,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.layout.onVisibilityChangedNode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import androidx.navigation.Navigator
-import androidx.test.platform.view.inspector.WindowInspectorCompat
 import com.example.quackapp.Controller.AdminCommunicationLogsController
 import com.example.quackapp.Model.AppNotification
-import com.example.quackapp.Model.CampsiteOwner
 import com.example.quackapp.Model.Chat
 import java.text.DateFormat
 import java.util.Date
@@ -48,7 +43,9 @@ import java.util.Date
  *
  * Supports US 03.08.01 and US 03.12.01.
  *
- * @param navC
+ * @param navController Used to navigate between admin screens
+ * @param initialTab Determines which tab is initially displayed
+ * @param viewModel Controller that retrieves the logs
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,7 +55,7 @@ fun AdminCommunicationLogs(
     viewModel: AdminCommunicationLogsController = viewModel()
 ) {
 
-    var selectedTab by remember(initialTab) {
+    var selectedTab by rememberSaveable(initialTab) {
         mutableIntStateOf(
             if (initialTab == "messages") 1 else 0
         )
@@ -98,7 +95,7 @@ fun AdminCommunicationLogs(
 
                 0 -> NotificationLogs(viewModel)
 
-                //1 -> ChatLogs(viewModel = viewModel, navController = navController)
+                1 -> ChatLogs(viewModel = viewModel, navController = navController)
 
             }
         }
@@ -236,7 +233,7 @@ private fun NotificationLogCard(
             }
 
             Text(
-                text = "Type: ${notification.type.name.replace("_", "")}",
+                text = "Type: ${notification.type.name.replace("_", " ")}",
                 style = MaterialTheme.typography.bodySmall
             )
 
@@ -361,34 +358,38 @@ fun ChatLogCard(
         )
     ) {
 
-        Text(
-            text = campsiteName,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = campsiteName,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
 
-        Text("Owner: $ownerName")
+            Text("Owner: $ownerName")
 
-        Text("Entrant: $entrantName")
+            Text("Entrant: $entrantName")
 
-        HorizontalDivider()
+            HorizontalDivider()
 
-        Text(
-            text = chat.lastMessage.ifBlank {
-                "No messages yet"
-            }
-        )
+            Text(
+                text = chat.lastMessage.ifBlank {
+                    "No messages yet"
+                }
+            )
 
-        Text(
-            text = formattedDate,
-            style = MaterialTheme.typography.bodySmall
-        )
+            Text(
+                text = formattedDate,
+                style = MaterialTheme.typography.bodySmall
+            )
 
-        Text(
-            text = "View Conversation",
-            color = AdminOrange,
-            fontWeight = FontWeight.Medium
-        )
+            Text(
+                text = "View Conversation",
+                color = AdminOrange,
+                fontWeight = FontWeight.Medium
+            )
+        }
     }
-
 }
