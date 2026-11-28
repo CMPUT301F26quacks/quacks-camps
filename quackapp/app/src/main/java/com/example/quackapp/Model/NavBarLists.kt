@@ -19,6 +19,7 @@ object NavBarLists {
     val owner = listOf(
         NavBarItem.OwnerHome,
         NavBarItem.OwnerReservationHistory,
+        NavBarItem.UserChatList,
         NavBarItem.OwnerProfile
     )
 

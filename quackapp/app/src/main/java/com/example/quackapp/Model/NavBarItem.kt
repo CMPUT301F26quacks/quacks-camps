@@ -50,7 +50,7 @@ sealed class NavBarItem(
                    "OwnerHome")
 
     object OwnerReservationHistory:
-        NavBarItem("Reservation History",
+        NavBarItem("Reservations",
                    Icons.Filled.Bookmark,
                    "OwnerReservationHistory"
         )

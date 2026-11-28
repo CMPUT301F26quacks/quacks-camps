@@ -43,6 +43,11 @@ fun QuackApp() {
 
         composable("UserChatList") { UserChatList(navController) }
 
+        composable("chat/{chatId}") { backStackEntry ->
+            val chatId = backStackEntry.arguments?.getString("chatId") ?: return@composable
+            UserChat(chatId = chatId, navController = navController)
+        }
+
         composable(
             route = "EntrantDetailedCampsite/{campId}",
             arguments = listOf(navArgument("campId") { type = NavType.StringType })
