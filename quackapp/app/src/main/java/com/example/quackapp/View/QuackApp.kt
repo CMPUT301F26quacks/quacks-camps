@@ -1,6 +1,7 @@
 package com.example.quackapp.View
 
 import androidx.compose.runtime.Composable
+import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -15,6 +16,8 @@ import com.example.quackapp.View.Admin.AdminHome
 import com.example.quackapp.View.Admin.AdminImageGallery
 import com.example.quackapp.View.Admin.AdminCampsites
 import com.example.quackapp.View.Admin.AdminCampsiteReviews
+import com.example.quackapp.View.Admin.AdminCommunicationLogs
+import com.example.quackapp.View.Admin.AdminConversation
 import com.example.quackapp.View.Owner.OwnerCampDetails
 import com.example.quackapp.View.Owner.OwnerEditCamp
 import com.example.quackapp.View.Owner.OwnerEditLottery
@@ -140,6 +143,36 @@ fun QuackApp() {
         ) {
             AdminCampsiteReviews(navController)
         }
+        composable(
+            route = "AdminCommunicationLogs/{tab}",
+            arguments = listOf(
+                navArgument("tab") {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+
+            AdminCommunicationLogs(
+                navController = navController,
+                initialTab = backStackEntry.arguments
+                    ?.getString("tab") ?: "notifications"
+            )
+        }
+
+        composable(
+            route = "AdminConversation/{chatId}",
+            arguments = listOf(
+                navArgument("chatId") {
+                    type = NavType.StringType
+                }
+            )
+        ) {
+
+            AdminConversation(
+                navController = navController
+            )
+        }
+
         composable(
             route = "EntrantCampsiteReviews/{campId}",
             arguments = listOf(navArgument("campId") { type = NavType.StringType })
