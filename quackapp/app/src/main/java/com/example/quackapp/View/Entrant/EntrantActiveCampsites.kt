@@ -219,7 +219,7 @@ fun EntrantActiveCampsites(
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.White,
-                    titleContentColor = Color.Black
+                    titleContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             )
         }
@@ -249,7 +249,7 @@ fun EntrantActiveCampsites(
                             "Active Reservations (${activeReservations.size})",
                             fontWeight = if (selectedTabIndex == 0) FontWeight.Bold
                                             else FontWeight.Normal,
-                            color = Color.Black
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 )
@@ -261,7 +261,7 @@ fun EntrantActiveCampsites(
                             "Lottery Wins (${pendingOffers.size})",
                             fontWeight = if (selectedTabIndex == 1) FontWeight.Bold
                                             else FontWeight.Normal,
-                            color = Color.Black
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 )
@@ -274,7 +274,7 @@ fun EntrantActiveCampsites(
                             "Past Reservations (${pastReservations.size})",
                             fontWeight = if (selectedTabIndex == 2) FontWeight.Bold
                                             else FontWeight.Normal,
-                            color = Color.Black
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 )
@@ -550,13 +550,13 @@ fun ActiveReservationsList(
                     "No Active Reservations",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.Black
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     "You do not currently have any confirmed bookings.",
                     fontSize = 14.sp,
-                    color = Color.Black
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Button(onClick = onGoToLotteryWins,
