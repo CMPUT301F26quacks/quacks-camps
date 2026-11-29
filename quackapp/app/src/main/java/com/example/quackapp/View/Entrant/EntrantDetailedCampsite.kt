@@ -251,16 +251,6 @@ fun EntrantDetailedCampsite(
                                     .clickable { navController.navigate("EntrantCampsiteReviews/${campsite.campId}") }
                                     .testTag("showReviewsButton")
                             )
-                            /*
-                            //Show Reviews Button
-                            OutlinedButton(
-                                onClick = { navController.navigate("EntrantCampsiteReviews/${campsite.campId}") },
-                                modifier = Modifier.testTag("showReviewsButton")
-                            ) {
-                                Text("Show Reviews")
-                            }
-
-                             */
                         }
                         Column(
                             modifier = Modifier.fillMaxWidth(),
@@ -280,18 +270,7 @@ fun EntrantDetailedCampsite(
                                         if (showRatingInput) "Close" else "Make a Rating"
                                     )
                                 }
-                            /*
-                                //User Post Review Button
-                                OutlinedButton(
-                                    onClick = { showReviewInput = !showReviewInput },
-                                    modifier = Modifier.testTag("makeReview")
-                                ) {
-                                    Text(
-                                        if (showReviewInput) "Close Review" else "Post a Review"
-                                    )
-                                }
 
-                             */
                                 //User Post Review Button
                                 OutlinedButton(
                                     onClick = {
@@ -573,16 +552,6 @@ fun EntrantDetailedCampsite(
                         )
 
                         OwnerSection(ownerId = campsite.ownerId, navController = navController)
-
-                        /*
-                        Text(
-                            text = "\u2022 $rule",
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = Color(0xFFF2BA00),
-                            modifier = Modifier.testTag("ruleItem")
-                        )
-
-                         */
                     }
                 }
             }

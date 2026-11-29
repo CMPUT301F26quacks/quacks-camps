@@ -86,11 +86,4 @@ class CampsiteOwner(
         }
     }
 
-
-    //helper function to generate a random sequence of 5 nums for the qr code generator
-    fun getRandomList(random: Random): List<Int> = List(5) {
-        random.nextInt(0, 10)
-    }
-
-
 }

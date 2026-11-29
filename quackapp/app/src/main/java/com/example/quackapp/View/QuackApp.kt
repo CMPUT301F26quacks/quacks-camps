@@ -36,10 +36,10 @@ import com.example.quackapp.View.Owner.OwnerNotificationHistory
  * different screens.
  */
 @Composable
-fun QuackApp() {
+fun QuackApp(initialRoute: String? = null) {
     val navController = rememberNavController()
 
-    NavHost(navController = navController, startDestination = "UserStart") {
+    NavHost(navController = navController, startDestination = initialRoute ?: "UserStart") {
         composable("UserStart") { UserStart(navController) }
 
         composable("EntrantHome") { EntrantHome(navController) }
