@@ -26,6 +26,7 @@ import com.example.quackapp.View.Owner.OwnerHome
 import com.example.quackapp.View.Owner.OwnerReservationHistory
 import com.example.quackapp.View.Owner.OwnerCreateCamp
 import com.example.quackapp.View.Admin.AdminProfilesScreen
+import com.example.quackapp.View.Owner.OwnerCampsiteReviews
 import com.example.quackapp.View.Owner.OwnerNotificationHistory
 
 
@@ -131,6 +132,13 @@ fun QuackApp() {
             OwnerNotificationHistory(
                 navController = navController
             )
+        }
+
+        composable(
+            route = "OwnerCampsiteReviews/{campId}",
+            arguments = listOf(navArgument("campId") { type = NavType.StringType })
+        ) {
+           OwnerCampsiteReviews(navController)
         }
 
         composable("AdminHome") { AdminHome(navController) }
