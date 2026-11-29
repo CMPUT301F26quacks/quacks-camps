@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.magnifier
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -25,24 +28,31 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.navigation.NavController
 import com.example.quackapp.Model.ReservationRepository
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.quackapp.Controller.ChatRepository
+import com.example.quackapp.Controller.DeviceIdGetter
 import com.example.quackapp.Controller.OwnerHomeController
 import com.example.quackapp.Model.Reservation
 import com.example.quackapp.Model.ReservationStatus
+import kotlinx.coroutines.launch
 
 /**
  * Reservation history tab on bottom navigation bar for campsite owner
@@ -91,6 +101,102 @@ fun OwnerReservationHistory(
     }
 
     val snackbarHostState = remember { SnackbarHostState() }
+
+    val scope = rememberCoroutineScope()
+
+    var openingChatId by remember {
+        mutableStateOf<String?>(null)
+    }
+
+    var screenActive by remember {
+        mutableStateOf(true)
+    }
+
+    DisposableEffect(Unit) {
+        screenActive = true
+
+        onDispose {
+            screenActive = false
+        }
+    }
+
+    /**
+     * Opens a conversation with the entrant associated
+     * with a confirmed reservation.
+     *
+     * Supports US 02.12.01.
+     */
+    fun openEntrantChat(reservation: Reservation) {
+
+        if (openingChatId != null) {
+            return
+        }
+
+        if (reservation.status != ReservationStatus.CONFIRMED) {
+            return
+        }
+
+        openingChatId = reservation.id
+        DeviceIdGetter.getDeviceId(
+
+            onSuccess = { ownerId ->
+
+                if (screenActive) {
+
+                    ChatRepository.getOrCreateChat(
+
+                        entrantId = reservation.entrantDeviceId,
+
+                        ownerId = ownerId,
+
+                        deviceId = ownerId,
+
+                        onSuccess = { chat ->
+
+                            if (screenActive) {
+
+                                openingChatId = null
+                                navController.navigate("chat/${chat.chatId}")
+                            }
+                        },
+
+                        onFail = { exception ->
+
+                            if (screenActive) {
+
+                                openingChatId = null
+
+                                scope.launch {
+
+                                    snackbarHostState.showSnackbar(
+                                        exception.message?: "Unable to open conversation"
+                                    )
+                                }
+                            }
+                        }
+                    )
+                }
+            },
+
+            onFail = { exception ->
+
+                if (screenActive) {
+
+                    openingChatId = null
+
+                    scope.launch {
+
+                        snackbarHostState.showSnackbar(
+                            exception.message?: "Unable to identify owner"
+                        )
+                    }
+                }
+            }
+
+
+        )
+
+    }
 
     //var reservationToReject by remember { mutableStateOf<Reservation?>(null) } - ill add this once i implement the reject booking user story
 
@@ -164,7 +270,9 @@ fun OwnerReservationHistory(
             when (selectedTabIndex) {
                 0 -> OwnerReservationsList(
                     reservations = activeReservations,
-                    emptyMessage = "No Active Reservations"
+                    emptyMessage = "No Active Reservations",
+                    openingChatId = openingChatId,
+                    onMessageClick = { reservation -> openEntrantChat(reservation) },
                     //below is for when i implement the reject a reservation user story
                     // showRejectButton = true,
                     //onRejectClick = { res -> reservationToReject = res }
@@ -214,7 +322,9 @@ fun OwnerReservationHistory(
 @Composable
 fun OwnerReservationsList(  //active
     reservations: List<Reservation>,
-    emptyMessage: String
+    emptyMessage: String,
+    openingChatId: String? = null,
+    onMessageClick: ((Reservation) -> Unit)? = null,
     //showRejectButton: Boolean,
     //onRejectClick: (Reservation) -> Unit
 ){
@@ -236,7 +346,10 @@ fun OwnerReservationsList(  //active
         ) {
             items(reservations, key = { it.id }) { res ->
                 OwnerReservationCard(
-                    reservation = res
+                    reservation = res,
+                    isOpeningChat = openingChatId == res.id,
+                    messagingEnabled = openingChatId == null,
+                    onMessageClick = onMessageClick?.let { callback -> {callback(res)} }
                 )
             }
         }
@@ -246,6 +359,9 @@ fun OwnerReservationsList(  //active
 @Composable
 fun OwnerReservationCard(
     reservation: Reservation,
+    isOpeningChat: Boolean = false,
+    messagingEnabled: Boolean = true,
+    onMessageClick: (() -> Unit)? = null
 ){
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -275,6 +391,41 @@ fun OwnerReservationCard(
             Text("Booked by: ${reservation.entrantName}", fontWeight = FontWeight.Medium)
             Text("Dates: ${reservation.dateRange}", fontSize = 14.sp)
             Text("Guests: ${reservation.numGuests} • Total: $${String.format("%.2f", reservation.totalPrice)} CAD", fontSize = 14.sp)
+
+            if (
+                reservation.status == ReservationStatus.CONFIRMED &&
+                onMessageClick != null
+            ) {
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Button(
+
+                    onClick = onMessageClick,
+
+                    enabled = messagingEnabled && !isOpeningChat,
+
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("messageEntrantButton"),
+
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFF16B00),
+                        contentColor = Color.White
+                    )
+                ) {
+
+                    if (isOpeningChat) {
+
+                        Text("Opening conversation...")
+
+                    } else {
+
+                        Text("Message Entrant")
+
+                    }
+                }
+            }
         }
     }
 }

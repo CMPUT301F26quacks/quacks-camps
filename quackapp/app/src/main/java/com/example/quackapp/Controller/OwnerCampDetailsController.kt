@@ -74,8 +74,12 @@ class OwnerCampDetailsController(savedStateHandle: SavedStateHandle): ViewModel(
     var rating by mutableStateOf("0.0")
         private set
     var bookedReservations by mutableStateOf<List<Reservation>>(emptyList())
-    var waitlistEntrants by mutableStateOf<List<String>>(emptyList())
+
+    var waitlistUsers by mutableStateOf<Map<String, String>>(emptyMap())
         private set
+
+    val waitlistEntrants: List<String>
+        get() = waitlistUsers.values.toList()
 
     var notificationSending by mutableStateOf(false)
         private set
@@ -134,19 +138,22 @@ class OwnerCampDetailsController(savedStateHandle: SavedStateHandle): ViewModel(
 
                     //looks for each entrant's name from the "users" collection
                     val usersRef = Firebase.firestore.collection("users")
-                    val namesList = mutableListOf<String>()
 
-                    for (id in entryIds) {
+                    val users = mutableMapOf<String, String>()
+
+                    for (id in entryIds.distinct()) {
+
                         val userDoc = usersRef.document(id).get().await()
+
                         val userName = userDoc.getString("name")?.trim()
 
-                        if (!userName.isNullOrEmpty()) {
-                            namesList.add(userName)
-                        } else {
-                            namesList.add("Entrant")
-                        }
+                        users[id] = userName
+                            ?.takeIf { it.isNotBlank() }
+                            ?: "Entrant"
                     }
-                    waitlistEntrants = namesList
+
+                    waitlistUsers = users
+
                 }
 
                 ReservationRepository.getInstance()

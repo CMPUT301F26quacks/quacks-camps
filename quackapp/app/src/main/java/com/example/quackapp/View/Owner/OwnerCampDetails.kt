@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +49,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import com.example.quackapp.Controller.ChatRepository
+import com.example.quackapp.Controller.DeviceIdGetter
 import com.example.quackapp.Controller.OwnerCampDetailsController
 import com.example.quackapp.Model.ReservationRepository
 import com.example.quackapp.R
@@ -67,6 +70,10 @@ fun OwnerCampDetails(
 ) {
 
     var showNotificationDialog by remember { mutableStateOf(false) }
+
+    var isOpeningChat by remember { mutableStateOf(false) }
+
+    var chatError by remember { mutableStateOf<String?>(null) }
 
     OwnerScaffold(
         navController = navController,
@@ -397,11 +404,75 @@ fun OwnerCampDetails(
                                 fontSize = 16.sp
                             )
                         } else {
-                            viewModel.waitlistEntrants.forEachIndexed { index, entrant ->
+                            viewModel.waitlistUsers.entries.forEachIndexed { index, entrant ->
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+
+                                    Text(
+                                        text = "${index + 1}. ${entrant.value}",
+                                        fontSize = 16.sp,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .testTag("waitlistEntrant${index + 1}")
+                                    )
+
+                                    TextButton(
+
+                                        enabled = !isOpeningChat,
+
+                                        onClick = {
+
+                                            isOpeningChat = true
+                                            chatError = null
+
+                                            DeviceIdGetter.getDeviceId(
+
+                                                onSuccess = { ownerId ->
+
+                                                    ChatRepository.getOrCreateChat(
+                                                        entrantId = entrant.key,
+                                                        ownerId = ownerId,
+                                                        deviceId = ownerId,
+
+                                                        onSuccess = { chat ->
+
+                                                            isOpeningChat = false
+
+                                                            navController.navigate(
+                                                                "chat/${chat.chatId}"
+                                                            )
+                                                        },
+
+                                                        onFail = { exception ->
+
+                                                            isOpeningChat = false
+                                                            chatError = exception.message ?: "Unable to open conversation"                                                        }
+                                                    )
+                                                },
+
+                                                onFail = { exception ->
+
+                                                    isOpeningChat = false
+                                                    chatError = exception.message ?: "Unable to open conversation"                                                }
+                                            )
+                                        },
+
+                                        modifier = Modifier.testTag("messageWaitlistEntrant")
+
+                                    ) {
+                                        Text("Message")
+                                    }
+                                }
+                            }
+
+                            chatError?.let {
                                 Text(
-                                    text = "${index + 1}. $entrant",
-                                    fontSize = 16.sp,
-                                    modifier = Modifier.testTag("waitlistEntrant${index + 1}")
+                                    text = it,
+                                    color = MaterialTheme.colorScheme.error
                                 )
                             }
                         }
