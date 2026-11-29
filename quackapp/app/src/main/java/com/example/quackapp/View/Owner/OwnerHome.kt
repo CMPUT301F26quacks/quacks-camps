@@ -1,5 +1,6 @@
 package com.example.quackapp.View.Owner
 
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
@@ -330,7 +331,20 @@ fun OwnerHome(
                                 AsyncImage(
                                     model = qrImageUrl,
                                     contentDescription = "Campsite QR Code",
+                                    modifier = Modifier.size(220.dp)
                                 )
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Button(
+                                    onClick = {
+                                        val campId = camp.campId
+                                        campToShowQR = null
+                                        if (campId.isNotBlank()) {
+                                            navController.navigate("EntrantDetailedCampsite/${Uri.encode(campId)}")
+                                        }
+                                    }
+                                ) {
+                                    Text("Simulate Scan (Open Details)")
+                                }
                             }
                         },
                         confirmButton = {
@@ -438,17 +452,6 @@ fun CampRow(
                     .width(100.dp)
                     .clip(RoundedCornerShape(12.dp)),
             )
-            /*
-            Box(contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .height(80.dp)
-                    .width(100.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color.White)
-            ){
-                Text("No Image", textAlign = TextAlign.Center)
-            }
-             */
         }
         Spacer(modifier = Modifier.width(18.dp))
         Column(modifier = Modifier.fillMaxWidth()) {
