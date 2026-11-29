@@ -136,12 +136,10 @@ object LotteryDraw {
         if (title == "") {
             title = "Campsite lottery"
         }
-
         // the booking period is the date range winners can pick
         val dates = mutableListOf<String>()
-        if (lottery.bookingPeriodStart != null && lottery.bookingPeriodEnd != null) {
-            dates.add(lottery.bookingPeriodStart!!.toDisplayDate() + " - " + lottery.bookingPeriodEnd!!.toDisplayDate())
-        }
+        dates.add(campsites[0].availability[0].toDisplayDate() + " - " + campsites[0].availability.last().toDisplayDate())
+
 
         val summaries = campsites.map { camp ->
             CampsiteSummary(
