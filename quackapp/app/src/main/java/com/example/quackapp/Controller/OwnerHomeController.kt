@@ -227,7 +227,7 @@ class OwnerHomeController(savedStateHandle: SavedStateHandle): ViewModel(){
                 }
 
                 val reviews = db.collection("reviews")
-                    .whereEqualTo("campsiteId", campsite.campId)
+                    .whereEqualTo("campsiteID", campsite.campId)
                     .get()
                     .await()
 
