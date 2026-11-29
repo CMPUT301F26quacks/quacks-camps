@@ -137,8 +137,9 @@ fun UserStart(navController: NavController) {
                     modifier = Modifier.size(150.dp),
                     contentScale = ContentScale.Crop
                 )
+                Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "quackSites",
+                    text = "Quack Camps",
                     fontSize = 24.sp,
                     color = Color(0xFFF2BA00)
                 )
