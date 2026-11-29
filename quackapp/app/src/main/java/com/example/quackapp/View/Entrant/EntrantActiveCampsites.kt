@@ -175,7 +175,7 @@ fun EntrantActiveCampsites(
     var selectedDeliveryPreference by remember { mutableStateOf(ConfirmationDeliveryPreference.BOTH) }
 
     EntrantScaffold(
-        modifier = Modifier.padding(top = 20.dp),
+        modifier = Modifier.padding(top = 0.dp),
         navController = navController,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
@@ -363,7 +363,7 @@ fun EntrantActiveCampsites(
 
                     // US 01.05.02: Choose confirmation receipt delivery method
                     Text(
-                        "Receive Confirmation (US 01.05.02):",
+                        "Receive Confirmation:",
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.primary
@@ -557,6 +557,8 @@ fun ActiveReservationsList(
                     "You do not currently have any confirmed bookings.",
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 16.dp)
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Button(onClick = onGoToLotteryWins,
@@ -730,7 +732,7 @@ fun LotteryOffersList(
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
-                            text = "Recent Draw Results (US 01.03.02):",
+                            text = "Recent Draw Results:",
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.primary
@@ -907,7 +909,7 @@ fun LotteryOfferCard(
 
             // Available Dates Selector (US 01.04.01)
             Text(
-                text = "Available Dates for Stay (US 01.04.01):",
+                text = "Available Dates for Stay:",
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.primary
@@ -936,7 +938,7 @@ fun LotteryOfferCard(
 
             // Reusing shared DateRangePickerField (US 01.04.01 / Figma calendar booking)
             DateRangePickerField(
-                label = "Pick Custom Dates (US 01.04.01)",
+                label = "Pick Custom Dates",
                 startMillis = customStartMillis,
                 endMillis = customEndMillis,
                 minDateMillis = todayUtcMillis(),
@@ -1217,7 +1219,9 @@ fun PastReservationsList(
                 Text(
                     "Past, declined, or cancelled reservations will appear here.",
                     fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.outline
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
         }

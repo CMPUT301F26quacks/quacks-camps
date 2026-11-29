@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -652,14 +653,23 @@ fun OwnerSection(
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if(imageUrl == ""){
-            Image(
-                painter = painterResource(id = R.drawable.defaultpfp),
-                contentDescription = "Blank profile pic",
-                modifier = modifier
+            Box(
+                modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .background(Color.LightGray)
-            )
+                    .background(
+                        color = Color(0xFFCCCCCC)
+                    ),
+
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = "Default profile picture",
+                    modifier = Modifier.size(32.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
         else{
         AsyncImage(
