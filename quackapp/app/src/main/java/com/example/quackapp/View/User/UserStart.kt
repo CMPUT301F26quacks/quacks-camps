@@ -1,6 +1,5 @@
-package com.example.quackapp.View
+package com.example.quackapp.View.User
 
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,7 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -139,8 +137,9 @@ fun UserStart(navController: NavController) {
                     modifier = Modifier.size(150.dp),
                     contentScale = ContentScale.Crop
                 )
+                Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "quackSites",
+                    text = "Quack Camps",
                     fontSize = 24.sp,
                     color = Color(0xFFF2BA00)
                 )

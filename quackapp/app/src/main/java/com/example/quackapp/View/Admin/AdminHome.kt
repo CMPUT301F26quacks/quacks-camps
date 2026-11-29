@@ -113,7 +113,7 @@ fun AdminHomeContent(
             modifier = Modifier.size(120.dp),
             contentScale = ContentScale.Crop
         )
-        Text(text = "quackSites", fontSize = 24.sp, color = AdminYellow)
+        Text(text = "Quack Camps", fontSize = 24.sp, color = AdminYellow)
 
         // System Stats Overview
         Column(
