@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -137,14 +138,36 @@ fun OwnerHome(
         }
     ) { innerPadding ->
         if (ownedCamps.isEmpty()) {
-            Box(
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
-                contentAlignment = Alignment.Center
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text("No campsites registered")
             }
+            Column(
+                modifier = Modifier
+                    .padding(innerPadding)
+                    .fillMaxSize(),
+                verticalArrangement = Arrangement.Bottom,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                TextButton(
+                    onClick = {
+                        navController.navigate("OwnerNotificationHistory")
+                    },
+                    modifier = Modifier
+                        .testTag("sentNotificationsButton")
+                ) {
+                    Text(
+                        text = "Sent Notifications",
+                        color = Color(0xFFF16B00)
+                    )
+                }
+            }
+
         } else {
             BackHandler(enabled = selectionMode) { viewModel.clearSelection() }
             Column(
@@ -237,7 +260,6 @@ fun OwnerHome(
                         },
 
                         modifier = Modifier
-                            .fillMaxWidth()
                             .testTag("sentNotificationsButton")
                             .weight(0.5f)
                     ) {

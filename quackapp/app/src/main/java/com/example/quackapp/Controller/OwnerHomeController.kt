@@ -226,6 +226,16 @@ class OwnerHomeController(savedStateHandle: SavedStateHandle): ViewModel(){
                     }
                 }
 
+                val reviews = db.collection("reviews")
+                    .whereEqualTo("campsiteId", campsite.campId)
+                    .get()
+                    .await()
+
+                // Delete the reviews
+                for (doc in reviews.documents) {
+                    doc.reference.delete().await()
+                }
+
                 // Then delete the camp itself; the list updates automatically
                 db.collection("campsites").document(campsite.campId).delete().await()
 
