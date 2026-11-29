@@ -1,4 +1,4 @@
-package com.example.quackapp.View
+package com.example.quackapp.View.User
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,7 +35,7 @@ import com.example.quackapp.R
 import com.example.quackapp.View.Entrant.EntrantScaffold
 import com.example.quackapp.View.Owner.OwnerScaffold
 import com.example.quackapp.View.Owner.isOwnerMode
-
+import com.example.quackapp.View.SearchBar
 
 
 /**
@@ -180,6 +179,6 @@ fun UserChatList (
     if (ownerMode) {
         OwnerScaffold(navController) { listContent(it) }
     } else {
-        EntrantScaffold(navController) { listContent(it) }
+        EntrantScaffold(modifier = Modifier, navController) { listContent(it) }
     }
 }

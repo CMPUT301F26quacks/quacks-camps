@@ -33,7 +33,7 @@ fun EntrantHome(
     val lotteries by controller.lotteries.collectAsState()
 
     //EntrantScaffold provides the Entrant Navigation Bar
-    EntrantScaffold(navController) { innerPadding ->
+    EntrantScaffold(modifier = Modifier, navController) { innerPadding ->
 
         Column(
             modifier = Modifier

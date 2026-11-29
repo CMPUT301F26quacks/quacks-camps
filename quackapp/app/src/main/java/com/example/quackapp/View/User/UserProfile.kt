@@ -1,4 +1,4 @@
-package com.example.quackapp.View
+package com.example.quackapp.View.User
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -63,7 +63,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
-import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -680,7 +679,7 @@ fun UserProfile(
 
     //Gets the right Scaffold for the user editing their profile
     if (isEditing && selectedRole == "ENTRANT") {
-        EntrantScaffold(navController) { content(it) }
+        EntrantScaffold(modifier = Modifier, navController) { content(it) }
     } else if (isEditing && selectedRole == "OWNER") {
         OwnerScaffold(navController) { content(it) }
     } else if (isEditing && selectedRole == "ADMIN") {

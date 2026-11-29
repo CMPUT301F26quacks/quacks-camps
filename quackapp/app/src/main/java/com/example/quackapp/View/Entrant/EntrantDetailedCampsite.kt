@@ -152,7 +152,7 @@ fun EntrantDetailedCampsite(
     }
 
     //Provides bottom navigation bar
-    EntrantScaffold(navController) { innerPadding ->
+    EntrantScaffold(modifier, navController) { innerPadding ->
         val screenWidth = LocalConfiguration.current.screenWidthDp.dp
         Box(
             modifier = Modifier
