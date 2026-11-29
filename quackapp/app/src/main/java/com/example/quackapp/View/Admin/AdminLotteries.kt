@@ -79,6 +79,7 @@ fun AdminLotteries(
 /**
  * Stateless list body so it can be intent tested with fake lotteries.
  *
+ * @param modifier padding from the scaffold.
  * @param lotteries the open lotteries.
  * @param campsites every campsite, used to show the campsite names for each lottery.
  * @param onDrawLottery called when the admin confirms drawing a lottery.

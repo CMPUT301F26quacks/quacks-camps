@@ -427,6 +427,7 @@ class AdminIntentTest {
     }
 
 
+    /** Manage Lotteries button on admin home opens the lotteries screen */
     @Test
     fun adminHomeOpensManageLotteries() {
         var opened = ""
@@ -442,6 +443,7 @@ class AdminIntentTest {
         assertEquals("lotteries", opened)
     }
 
+    /** admin draws a lottery early and it leaves the open lotteries list */
     @Test
     fun manageLotteriesDrawNowRemovesLottery() {
         composeRule.setContent {
@@ -465,6 +467,7 @@ class AdminIntentTest {
         composeRule.onNodeWithText("No open lotteries").assertIsDisplayed()
     }
 
+    /** cancelling the draw confirmation keeps the lottery open */
     @Test
     fun manageLotteriesCancelDoesntDraw() {
         var drawn: Lottery? = null
