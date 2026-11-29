@@ -39,6 +39,12 @@ object ChatRepository {
 
         //Prevents User's from switching from ex: Entrant --> Owner on the same device id and messaging themselves
         if (entrantId.isBlank() || ownerId.isBlank() || entrantId == ownerId) {
+            onFail(Exception("Invalid chat participants"))
+            return
+        }
+
+        if (deviceId !in participants) {
+            onFail(Exception("You are not a participant in this chat"))
             return
         }
 
@@ -251,33 +257,6 @@ object ChatRepository {
             if (senderId !in chat.participantIds) {
                 throw Exception("You are not a participant in this chat")
             }
-/*
-            val reservationRef = database.collection("reservations")
-                .document(chat.reservationId)
-
-            val reservation = transaction.get(reservationRef)
-                .toObject(Reservation::class.java)
-                ?: throw Exception("Reservation not found")
-
-            if (reservation.status != ReservationStatus.CONFIRMED) {
-                throw Exception("This conversation is no longer active")
-            }
-
-            val campsiteRef = database.collection("campsites")
-                .document(reservation.campsiteId)
-
-            val campsite = transaction.get(campsiteRef)
-                .toObject(Campsite::class.java)
-                ?: throw Exception("Campsite not found")
-
-            if (
-                reservation.entrantDeviceId != chat.entrantId || // OR
-                campsite.ownerId != chat.ownerId
-            ) {
-                throw Exception("Chat participants no longer match reservation")
-            }
-
- */
 
             // determines message recipient
             val recipientId = when (senderId) {
