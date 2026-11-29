@@ -66,6 +66,7 @@ fun AdminHome(
             onManageCampsites = { navController.navigate("AdminCampsites") },
             onManageMedia = { navController.navigate("AdminImageGallery") },
             onManageUsers = { navController.navigate("AdminProfiles") },
+            onManageLotteries = { navController.navigate("AdminLotteries") },
             onManageMessages = { navController.navigate("AdminCommunicationLogs/messages") },
             onAllNotifications = { navController.navigate("AdminCommunicationLogs/notifications") },
             onSwitchProfile = { route -> navController.navigate(route) }
@@ -81,6 +82,7 @@ fun AdminHome(
  * @param onManageCampsites opens Manage Campsites, or null to disable the button.
  * @param onManageUsers opens Manage User Profiles, or null to disable the button.
  * @param onManageMedia opens the Image Gallery, or null to disable the button.
+ * @param onManageLotteries opens Manage Lotteries (force drawing), or null to disable the button.
  * @param onManageMessages opens message logs, or null to disable the button.
  * @param onAllNotifications opens notification logs, or null to disable the button.
  * @param onSwitchProfile called with the home route of the chosen profile ("EntrantHome" or "OwnerHome").
@@ -93,6 +95,7 @@ fun AdminHomeContent(
     onManageCampsites: (() -> Unit)? = null,
     onManageUsers: (() -> Unit)? = null,
     onManageMedia: (() -> Unit)? = null,
+    onManageLotteries: (() -> Unit)? = null,
     onManageMessages: (() -> Unit)? = null,
     onAllNotifications: (() -> Unit)? = null,
     onSwitchProfile: (String) -> Unit
@@ -132,6 +135,7 @@ fun AdminHomeContent(
         AdminMenuButton("Manage Campsites", onManageCampsites)
         AdminMenuButton("Manage User Profiles", onManageUsers)
         AdminMenuButton("Manage Uploaded Media", onManageMedia)
+        AdminMenuButton("Manage Lotteries", onManageLotteries)
         AdminMenuButton("Manage Messages", onManageMessages)
         AdminMenuButton("All Notifications", onAllNotifications)
 
