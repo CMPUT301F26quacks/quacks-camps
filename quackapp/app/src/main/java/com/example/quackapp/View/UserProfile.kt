@@ -37,9 +37,14 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.imePadding
 
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.draw.clip
@@ -51,8 +56,16 @@ import com.example.quackapp.View.Entrant.EntrantScaffold
 import com.example.quackapp.Controller.UserProfileValidator
 
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import com.example.quackapp.View.Owner.OwnerScaffold
 
@@ -97,6 +110,12 @@ fun UserProfile(
     var profileImageUrl by remember { mutableStateOf("") }
 
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
+
+    var isRemovingPicture by remember { mutableStateOf(false) }
+
+    var isSaving by remember { mutableStateOf(false) }
+
+    var successMessage by remember { mutableStateOf<String?>(null) }
 
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
@@ -165,23 +184,83 @@ fun UserProfile(
 
 
     val content: @Composable (PaddingValues) -> Unit = { innerPadding ->
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(start = 32.dp, end = 32.dp, bottom = 40.dp),
-            verticalArrangement = Arrangement.Center,
+                .padding(innerPadding)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            AsyncImage(
-                model = selectedImageUri ?: profileImageUrl,
-                contentDescription = "User profile picture",
-                contentScale = ContentScale.Crop,
+            Text(
+                text = if (isEditing) {
+                    "My Profile"
+                } else {
+                    "Create Profile"
+                },
+
+                style = MaterialTheme.typography.headlineMedium,
+
+                fontWeight = FontWeight.Bold,
+
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Text(
+                text = if (isEditing) {
+                    "Manage your personal information"
+                } else {
+                    "Welcome to QuackCamps!"
+                },
+
+                style = MaterialTheme.typography.bodyMedium,
+
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+
+                modifier = Modifier.fillMaxWidth()
+            )
+
+
+            Box(
                 modifier = Modifier
                     .size(120.dp)
                     .clip(CircleShape)
-            )
-            Spacer(Modifier.height(15.dp))
+                    .background(
+                        MaterialTheme.colorScheme.primaryContainer
+                    ),
+
+                contentAlignment = Alignment.Center
+            ) {
+
+                if (
+                    selectedImageUri != null ||
+                    profileImageUrl.isNotBlank()
+                ) {
+
+                    AsyncImage(
+                        model = selectedImageUri ?: profileImageUrl,
+                        contentDescription = "User profile picture",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+
+                } else {
+
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = "Default profile picture",
+                        modifier = Modifier.size(64.dp),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+            }
+
             Button(
                 onClick = {
                     imagePicker.launch(
@@ -200,13 +279,65 @@ fun UserProfile(
                 )
             }
 
-            Text(
-                text = if (isEditing) {
-                    "Edit User Profile"
-                } else {
-                    "Create User Profile"
+            if (
+                selectedImageUri != null ||
+                (isEditing && profileImageUrl.isNotBlank())
+            ) {
+
+                TextButton(
+
+                    enabled = !isRemovingPicture,
+
+                    onClick = {
+
+                        errorMessage = null
+
+                        if (selectedImageUri != null) {
+
+                            selectedImageUri = null
+
+                        } else {
+
+                            val id = deviceId
+
+                            if (id != null) {
+
+                                isRemovingPicture = true
+
+                                UserRepository.removeProfilePic(
+
+                                    deviceId = id,
+
+                                    onSuccess = {
+
+                                        profileImageUrl = ""
+                                        isRemovingPicture = false
+                                    },
+
+                                    onFail = { exception ->
+
+                                        isRemovingPicture = false
+
+                                        errorMessage = exception.message
+                                            ?: "Unable to remove profile picture"
+                                    }
+                                )
+                            }
+                        }
+                    }
+
+                ) {
+
+                    Text(
+                        text = when {
+                            isRemovingPicture -> "Removing..."
+                            selectedImageUri != null -> "Cancel Selection"
+                            else -> "Remove Profile Picture"
+                        },
+                        color = Color.Red
+                    )
                 }
-            )
+            }
 
             // US 03.11.01: an admin using the app as an entrant/owner can go back to admin tools
             if (isEditing && Admin.isAdmin(userRoles)) {
@@ -264,27 +395,70 @@ fun UserProfile(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Button(
-                onClick = {
-                    notificationsEnabled = !notificationsEnabled
-                },
-                colors = if (notificationsEnabled) {
-                    ButtonDefaults.buttonColors(containerColor = Color.Green)
-                } else {
-                    ButtonDefaults.buttonColors(containerColor = Color.Red)
-                }
+            HorizontalDivider()
+
+            Text(
+                text = "Preferences",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+
+                verticalAlignment = Alignment.CenterVertically,
+
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
-                    if (notificationsEnabled) {
-                        "Notifications Enabled"
-                    } else {
-                        "Notifications Disabled"
+
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+
+                    Text(
+                        text = "Notifications",
+                        fontWeight = FontWeight.Medium
+                    )
+
+                    Text(
+                        text = "Receive lottery and reservation updates",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                Switch(
+                    checked = notificationsEnabled,
+
+                    onCheckedChange = {
+                        notificationsEnabled = it
                     }
                 )
             }
 
+            errorMessage?.let { message ->
+
+                Text(
+                    text = message,
+                    color = Color.Red,
+                    modifier = Modifier.padding(vertical = 8.dp)
+                )
+            }
+
             Button(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
+
+                enabled = deviceId != null &&
+                        !isRemovingPicture &&
+                        !isSaving,
+
                 onClick = {
+
+                    errorMessage = null
+                    successMessage = null
 
                     nameError = UserProfileValidator.validateName(name)
                     emailError = UserProfileValidator.validateEmail(email)
@@ -298,119 +472,122 @@ fun UserProfile(
                         return@Button
                     }
 
-                    val id = deviceId
+                    val id = deviceId ?: return@Button
 
-                    if (id == null) {
-                        errorMessage = "Unable to identify this device"
-                    } else if (isEditing) {
+                    isSaving = true
 
-                        val imageUri = selectedImageUri
+                    fun handleError(exception: Exception) {
 
-                        if (imageUri != null) {
-                            // uploading a new image before saving the profile
-                            UserRepository.uploadProfilePic(
-                                deviceId = id,
-                                imageUri = imageUri,
+                        isSaving = false
 
-                                onSuccess = { downloadUrl ->
+                        errorMessage = exception.message
+                            ?: "Unable to save profile"
+                    }
 
-                                    UserRepository.updateUser(
-                                        deviceId = id,
-                                        name = name,
-                                        email = email,
-                                        phoneNumber = phoneNumber,
-                                        notificationsEnabled = notificationsEnabled,
-                                        profileImageUrl = downloadUrl,
+                    fun saveProfile(imageUrl: String) {
 
-                                        onSuccess = {
-                                            navController.popBackStack()
-                                        },
+                        if (isEditing) {
 
-                                        onFail = { exception ->
-                                            errorMessage =
-                                                exception.message ?: "Unable to update User Profile"
-                                        }
-                                    )
-                                },
-
-                                onFail = { exception ->
-                                    errorMessage =
-                                        exception.message ?: "Unable to upload profile picture"
-                                }
-                            )
-
-                        } else {
                             UserRepository.updateUser(
                                 deviceId = id,
                                 name = name,
                                 email = email,
                                 phoneNumber = phoneNumber,
                                 notificationsEnabled = notificationsEnabled,
-                                profileImageUrl = profileImageUrl,
+                                profileImageUrl = imageUrl,
 
                                 onSuccess = {
-                                    //navController.popBackStack()
+
+                                    profileImageUrl = imageUrl
+                                    selectedImageUri = null
+                                    isSaving = false
+                                    successMessage = "Profile saved successfully"
                                 },
-                                onFail = { exception ->
-                                    errorMessage =
-                                        exception.message ?: "Unable to update User Profile"
-                                }
+
+                                onFail = { handleError(it) }
                             )
+
+                        } else if (selectedRole != null) {
+
+                            val user = User(
+                                deviceId = id,
+                                name = name,
+                                email = email,
+                                phoneNumber = phoneNumber,
+                                notificationsEnabled = notificationsEnabled,
+                                roles = listOf(selectedRole),
+                                profileImageUrl = imageUrl
+                            )
+
+                            UserRepository.createUser(
+                                user = user,
+
+                                onSuccess = {
+
+                                    isSaving = false
+
+                                    val destination = if (selectedRole == "OWNER") {
+                                        "CampsiteOwnerHome/$id"
+                                    } else {
+                                        "EntrantHome"
+                                    }
+
+                                    navController.navigate(destination) {
+
+                                        popUpTo("UserStart") {
+                                            inclusive = true
+                                        }
+
+                                        launchSingleTop = true
+                                    }
+                                },
+
+                                onFail = { handleError(it) }
+                            )
+
+                        } else {
+
+                            handleError(Exception("No profile role selected"))
                         }
+                    }
 
-                    } else if (selectedRole != null) {
+                    val imageUri = selectedImageUri
 
-                        val user = User(
+                    if (imageUri != null) {
+
+                        UserRepository.uploadProfilePic(
                             deviceId = id,
-                            name = name,
-                            email = email,
-                            phoneNumber = phoneNumber,
-                            notificationsEnabled = notificationsEnabled,
-                            roles = listOf(selectedRole)
-                        )
-                        UserRepository.createUser(
+                            imageUri = imageUri,
 
-                            user = user,
-
-                            onSuccess = {
-
-                                if (selectedRole == "ENTRANT") {
-                                    navController.navigate("EntrantHome") {
-
-                                        popUpTo("EditProfile") {
-                                            inclusive = true
-                                        }
-
-                                        launchSingleTop = true
-                                    }
-                                }
-
-                                if (selectedRole == "OWNER") {
-                                    navController.navigate("CampsiteOwnerHome/${deviceId}") {
-
-                                        popUpTo("EditProfile") {
-                                            inclusive = true
-                                        }
-
-                                        launchSingleTop = true
-                                    }
-                                }
+                            onSuccess = { downloadUrl ->
+                                saveProfile(downloadUrl)
                             },
 
-                            onFail = { exception ->
-                                errorMessage = exception.message ?: "Unable to create User Profile"
-                            }
+                            onFail = { handleError(it) }
                         )
 
+                    } else {
+
+                        saveProfile(profileImageUrl)
                     }
                 }
             ) {
+
                 Text(
-                    if (isEditing) {
-                        "Save Changes"
-                    } else {
-                        "Create Profile"
+                    text = when {
+                        isSaving -> "Saving..."
+                        isEditing -> "Save Changes"
+                        else -> "Create Profile"
                     }
+                )
+            }
+
+            successMessage?.let {
+
+                Text(
+                    text = it,
+                    color = Color(0xFF2E7D32),
+                    style = MaterialTheme.typography.bodyMedium
                 )
             }
 
@@ -442,7 +619,10 @@ fun UserProfile(
                         text = """
                         
                         Thank you for using QuackCamps!
-                        The only rule is to have fun!
+                        1. Have fun!
+                        2. Walk up to the lemonade stand
+                        3. Say to the man, running the stand:
+                        4. "Hey! ... got any grapes?"
                         
                     """.trimIndent(),
                         modifier = Modifier.padding(12.dp)
