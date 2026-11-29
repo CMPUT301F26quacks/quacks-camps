@@ -17,12 +17,14 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import com.example.quackapp.Model.Campsite
+import com.example.quackapp.Model.Lottery
 import com.example.quackapp.Model.Review
 import com.example.quackapp.Model.User
 import com.example.quackapp.View.Admin.AdminCampsiteReviewsContent
 import com.example.quackapp.View.Admin.AdminCampsitesContent
 import com.example.quackapp.View.Admin.AdminHomeContent
 import com.example.quackapp.View.Admin.AdminImageGalleryContent
+import com.example.quackapp.View.Admin.AdminLotteriesContent
 import com.example.quackapp.View.Admin.AdminProfilesContent
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -422,5 +424,60 @@ class AdminIntentTest {
         composeRule.onNodeWithText("OK").performClick()
         assertEquals(null, deleted)
         composeRule.onNodeWithText("admin1").assertIsDisplayed()
+    }
+
+
+    @Test
+    fun adminHomeOpensManageLotteries() {
+        var opened = ""
+        composeRule.setContent {
+            AdminHomeContent(
+                campCount = 0,
+                userCount = 0,
+                onManageLotteries = { opened = "lotteries" },
+                onSwitchProfile = {}
+            )
+        }
+        composeRule.onNodeWithText("Manage Lotteries").assertIsEnabled().performClick()
+        assertEquals("lotteries", opened)
+    }
+
+    @Test
+    fun manageLotteriesDrawNowRemovesLottery() {
+        composeRule.setContent {
+            var lotteries by remember {
+                mutableStateOf(listOf(Lottery(lotteryID = "lot1", campIds = listOf("camp-banff-1", "camp-jasper-1"), waitlist = listOf("x", "y"))))
+            }
+            AdminLotteriesContent(
+                lotteries = lotteries,
+                campsites = listOf(tunnelMountain, whistlers),
+                onDrawLottery = { drawn ->
+                    // drawing closes it so it leaves the open list
+                    lotteries = lotteries.filterNot { it.lotteryID == drawn.lotteryID }
+                }
+            )
+        }
+        composeRule.onNodeWithText("Tunnel Mountain & Whistlers").assertIsDisplayed()
+        composeRule.onNodeWithText("2 in waitlist", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Draw now").performClick()
+        composeRule.onNodeWithText("Draw lottery now?").assertIsDisplayed()
+        composeRule.onNodeWithTag("confirmDraw").performClick()
+        composeRule.onNodeWithText("No open lotteries").assertIsDisplayed()
+    }
+
+    @Test
+    fun manageLotteriesCancelDoesntDraw() {
+        var drawn: Lottery? = null
+        composeRule.setContent {
+            AdminLotteriesContent(
+                lotteries = listOf(Lottery(lotteryID = "lot1", campIds = listOf("camp-banff-1"))),
+                campsites = listOf(tunnelMountain),
+                onDrawLottery = { drawn = it }
+            )
+        }
+        composeRule.onNodeWithText("Draw now").performClick()
+        composeRule.onNodeWithText("Cancel").performClick()
+        assertEquals(null, drawn)
+        composeRule.onNodeWithText("Tunnel Mountain").assertIsDisplayed()
     }
 }

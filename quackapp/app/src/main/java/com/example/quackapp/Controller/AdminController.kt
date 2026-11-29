@@ -7,6 +7,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.quackapp.Model.Campsite
+import com.example.quackapp.Model.Lottery
+import com.example.quackapp.Model.LotteryStatus
 import com.example.quackapp.Model.User
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.FieldValue
@@ -95,6 +97,61 @@ class AdminController : ViewModel() {
     }
         .catch { emit(emptyList()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+
+    /** Every lottery that hasnt been drawn yet, live. Used by Manage Lotteries. */
+    val openLotteries: StateFlow<List<Lottery>> = callbackFlow<List<Lottery>> {
+        val listener = db.collection("lotteries")
+            .whereEqualTo("status", LotteryStatus.OPEN.name)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    close(error)
+                    return@addSnapshotListener
+                }
+                val list = mutableListOf<Lottery>()
+                for (doc in snapshot?.documents ?: emptyList()) {
+                    try {
+                        val lottery = doc.toObject(Lottery::class.java)
+                        if (lottery != null) {
+                            lottery.lotteryID = doc.id
+                            list.add(lottery)
+                        }
+                    } catch (_: Exception) {
+                        // bad lottery doc, just skip it
+                    }
+                }
+                trySend(list)
+            }
+        awaitClose { listener.remove() }
+    }
+        .catch { emit(emptyList()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+
+    /**
+     * Draws a lottery right now instead of waiting for registration to end.
+     * The lottery closes so it disappears from the list by itself.
+     *
+     * @param lottery the [Lottery] to draw.
+     */
+    fun forceDraw(lottery: Lottery) {
+        deleteError = null
+        deleteSuccess = null
+        viewModelScope.launch {
+            try {
+                val drew = LotteryDraw.forceDraw(lottery.lotteryID, db)
+                if (drew) {
+                    deleteSuccess = "Lottery drawn, winners were notified"
+                } else {
+                    deleteError = "That lottery was already drawn"
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                deleteError = e.message ?: "Couldn't draw the lottery"
+            }
+        }
+    }
 
 
     /**
