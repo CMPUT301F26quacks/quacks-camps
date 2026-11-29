@@ -346,4 +346,22 @@ object ChatRepository {
 
         )
     }
+
+    /**
+     * Deletes the inputted chat and all of its messages.
+     *
+     * @param chatId Chat to be deleted
+     */
+    fun deleteChat(chatId: String) {
+        val chatRef = FirebaseFirestore.getInstance()
+            .collection("chats")
+            .document(chatId)
+
+        chatRef.collection("messages").get()
+            .addOnSuccessListener { messages ->
+                messages.documents.forEach { it.reference.delete() }
+                chatRef.delete()
+            }
+    }
 }
+

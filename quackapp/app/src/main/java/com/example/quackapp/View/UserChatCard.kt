@@ -1,13 +1,20 @@
 package com.example.quackapp.View
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,6 +48,7 @@ fun UserChatCard(
     chat: Chat,
     deviceId: String,
     onClick: () -> Unit,
+    onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
 
@@ -72,6 +80,8 @@ fun UserChatCard(
         }
     }
 
+    var showMenu by remember { mutableStateOf(false) }
+
     Card(
         colors = CardDefaults.cardColors(
             containerColor = Color(0xFF248AFF),
@@ -96,6 +106,37 @@ fun UserChatCard(
                     style = MaterialTheme.typography.headlineLarge
                 )
 
+                //Three dots menu
+                Box {
+                    IconButton(onClick = { showMenu = true }) {
+                        Icon(Icons.Default.MoreVert, contentDescription = "Chat 3 dot menu")
+                    }
+                    DropdownMenu(
+                        expanded = showMenu,
+                        onDismissRequest = { showMenu = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Delete chat") },
+                            onClick = {
+                                showMenu = false
+                                onDelete()
+                            }
+                        )
+                    }
+                }
+            }
+            Row(modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (chat.lastMessage.isNotBlank()) {
+                    //Last Message sent in chat
+                    Text(
+                        text = "${lastMessageSenderName}: ${chat.lastMessage}",
+                        style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
+                }
                 //Last Message timestamp sent in chat
                 chat.lastMessageTimestamp?.let { timestamp ->
                     val formatted =
@@ -107,14 +148,6 @@ fun UserChatCard(
                         modifier = Modifier.padding(top = 6.dp)
                     )
                 }
-            }
-            if (chat.lastMessage.isNotBlank()) {
-                //Last Message sent in chat
-                Text(
-                    text = "${lastMessageSenderName}: ${chat.lastMessage}",
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.padding(top = 6.dp)
-                )
             }
 
         }

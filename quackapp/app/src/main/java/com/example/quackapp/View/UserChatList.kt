@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -29,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.quackapp.Controller.ChatRepository
 import com.example.quackapp.Controller.DeviceIdGetter
+import com.example.quackapp.Controller.UserRepository
 import com.example.quackapp.Model.Chat
 import com.example.quackapp.R
 import com.example.quackapp.View.Entrant.EntrantScaffold
@@ -51,14 +53,12 @@ fun UserChatList (
 ) {
 
     var deviceId by remember { mutableStateOf<String?>(null) }
-    var chats by remember { mutableStateOf<List<Chat>>(emptyList()) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-    var query by remember { mutableStateOf("") }
 
-    //TODO allow users to filter users by search
-    val filteredChats = chats.filter {
-        it.lastMessage.contains(query, ignoreCase = true)
-    }
+    var chats by remember { mutableStateOf<List<Chat>>(emptyList()) }
+
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    var query by remember { mutableStateOf("") }
 
     //Get the device id of the user
     LaunchedEffect(Unit) {
@@ -68,6 +68,31 @@ fun UserChatList (
                 errorMessage = exception.message ?: "Can't get device ID"
             }
         )
+    }
+
+    val names = remember { mutableStateMapOf<String, String>() }
+
+    LaunchedEffect(chats, deviceId) {
+        val id = deviceId ?: return@LaunchedEffect
+
+        chats.forEach { chat ->
+            val otherUserId = if (id == chat.entrantId) chat.ownerId
+                              else chat.entrantId
+
+            if (otherUserId.isNotBlank() && otherUserId !in names) {
+                UserRepository.getUser(
+                    deviceId = otherUserId,
+                    onResult = { user -> names[otherUserId] = user?.name ?: "" },
+                    onFail = { errorMessage = "Can't load some names" }
+                )
+            }
+        }
+    }
+
+    //Filter chats by the other user's name
+    val filteredChats = chats.filter { chat ->
+        val otherUserId = if (deviceId == chat.entrantId) chat.ownerId else chat.entrantId
+        query.isBlank() || names[otherUserId].orEmpty().contains(query, ignoreCase = true)
     }
 
     //Get all chats
@@ -139,7 +164,8 @@ fun UserChatList (
                         deviceId = id,
                         onClick = {
                             navController.navigate("chat/${chat.chatId}")
-                        }
+                        },
+                        onDelete = { ChatRepository.deleteChat(chat.chatId) }
                     )
                 }
             }
