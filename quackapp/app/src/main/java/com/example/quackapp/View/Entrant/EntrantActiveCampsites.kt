@@ -92,6 +92,7 @@ import java.util.Locale
 import java.util.TimeZone
 
 import com.example.quackapp.View.DateRangePickerField
+import com.example.quackapp.View.toDateRangeMillis
 import com.example.quackapp.View.toDisplayDate
 import com.example.quackapp.View.todayUtcMillis
 
@@ -841,14 +842,14 @@ fun LotteryOfferCard(
                 Box(
                     modifier = Modifier
                         .background(
-                            color = MaterialTheme.colorScheme.primary,
+                            color = Color(0xFFFFC107),
                             shape = RoundedCornerShape(16.dp)
                         )
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
                         text = "LOTTERY WINNER",
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = MaterialTheme.colorScheme.primary,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
@@ -915,30 +916,35 @@ fun LotteryOfferCard(
                 color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(4.dp))
+            // From cohen: why would there be multiple date ranges???
 
-            offer.availableDateRanges.forEach { dateRange ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { selectedDateRange = dateRange }
-                        .padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RadioButton(
-                        selected = (selectedDateRange == dateRange),
-                        onClick = { selectedDateRange = dateRange }
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(text = dateRange, fontSize = 14.sp)
-                }
-            }
+//            offer.availableDateRanges.forEach { dateRange ->
+//                Row(
+//                    modifier = Modifier
+//                        .fillMaxWidth()
+//                        .clickable { selectedDateRange = dateRange }
+//                        .padding(vertical = 4.dp),
+//                    verticalAlignment = Alignment.CenterVertically
+//                ) {
+//                    RadioButton(
+//                        selected = (selectedDateRange == dateRange),
+//                        onClick = { selectedDateRange = dateRange }
+//                    )
+//                    Spacer(modifier = Modifier.width(6.dp))
+//                    Text(text = dateRange, fontSize = 14.sp)
+//                }
+//            }
 
             var customStartMillis by remember { mutableStateOf<Long?>(null) }
             var customEndMillis by remember { mutableStateOf<Long?>(null) }
-
-            // Reusing shared DateRangePickerField (US 01.04.01 / Figma calendar booking)
+            val allowedDates = remember(offer.availableDateRanges) {
+                offer.availableDateRanges.flatMap { range ->
+                    val (s, e) = range.toDateRangeMillis() ?: return@flatMap emptyList<Long>()
+                    (s..e step 86_400_000L).toList()        // one value per day, start and end included
+                }
+            }            // Reusing shared DateRangePickerField (US 01.04.01 / Figma calendar booking)
             DateRangePickerField(
-                label = "Pick Custom Dates",
+                label = "Pick Dates",
                 startMillis = customStartMillis,
                 endMillis = customEndMillis,
                 minDateMillis = todayUtcMillis(),
@@ -951,6 +957,7 @@ fun LotteryOfferCard(
                         selectedDateRange = formattedRange
                     }
                 },
+                allowedDates = allowedDates,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp)
@@ -1016,7 +1023,7 @@ fun LotteryOfferCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("Estimated Total (2 nights):", fontWeight = FontWeight.Medium)
+                Text("Estimated Total (XXX nights):", fontWeight = FontWeight.Medium)
                 Text(
                     "$${String.format(Locale.US, "%.2f", currentCampsite.pricePerNight * 2)} CAD",
                     fontWeight = FontWeight.Bold,
