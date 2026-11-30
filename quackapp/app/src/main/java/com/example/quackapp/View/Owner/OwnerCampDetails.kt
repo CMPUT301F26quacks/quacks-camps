@@ -227,7 +227,7 @@ fun OwnerCampDetails(
             Text(text = "Rules:", fontSize = 30.sp)
             Column() {
                 if (viewModel.rules == listOf("")) {
-                    Text(text = "No listed amenities/features", fontSize = 24.sp)
+                    Text(text = "No listed rules", fontSize = 24.sp)
                     Spacer(modifier = Modifier.height(8.dp))
                 } else {
                     viewModel.rules.forEachIndexed { index, value ->
