@@ -2,6 +2,7 @@ package com.example.quackapp.View.Entrant
 
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,7 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
@@ -31,8 +31,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -49,7 +47,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -83,13 +80,12 @@ import com.example.quackapp.Model.Reservation
 import com.example.quackapp.Model.ReservationCsvExporter
 import com.example.quackapp.Model.ReservationRepository
 import com.example.quackapp.R
-import com.example.quackapp.View.CampsitePolicyConfirmation
+import com.example.quackapp.View.AppPolicyConfirmation
 import kotlinx.coroutines.launch
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
 
 import com.example.quackapp.View.DateRangePickerField
 import com.example.quackapp.View.toDateRangeMillis
@@ -1017,23 +1013,34 @@ fun LotteryOfferCard(
             }
 
             Spacer(modifier = Modifier.height(14.dp))
-
+            var numNights by remember { mutableIntStateOf(0) }
+            if (customStartMillis != null && customEndMillis != null){
+                numNights = ((customEndMillis!! - customStartMillis!! + 86400000) / 86400000).toInt()
+            }
             // Estimated Total
+            AnimatedVisibility(numNights > 0) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("Estimated Total (XXX nights):", fontWeight = FontWeight.Medium)
+                Text("Estimated Total (${numNights} nights):", fontWeight = FontWeight.Medium)
                 Text(
-                    "$${String.format(Locale.US, "%.2f", currentCampsite.pricePerNight * 2)} CAD",
+                    "$${
+                        String.format(
+                            Locale.US,
+                            "%.2f",
+                            currentCampsite.pricePerNight * numNights
+                        )
+                    } CAD",
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
+                }
             }
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            CampsitePolicyConfirmation(
+            AppPolicyConfirmation(
                 rules = emptyList(),
                 policyText = "Have fun",
                 checked = policyAccepted,

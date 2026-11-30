@@ -23,7 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun CampsitePolicyConfirmation(
+fun AppPolicyConfirmation(
     rules: List<String> = emptyList(),
     policyText: String = "Have fun",
     checked: Boolean,
@@ -45,7 +45,7 @@ fun CampsitePolicyConfirmation(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "Campsite Rules & Policies",
+                text = "App Rules & Policies",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
