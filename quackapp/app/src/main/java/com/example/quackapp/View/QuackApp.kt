@@ -1,7 +1,6 @@
 package com.example.quackapp.View
 
 import androidx.compose.runtime.Composable
-import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -10,7 +9,7 @@ import com.example.quackapp.View.Entrant.EntrantHome
 import androidx.navigation.navArgument
 import com.example.quackapp.View.Entrant.EntrantDetailedCampsite
 import com.example.quackapp.Model.CreateLotteryRoute
-import com.example.quackapp.View.Entrant.EntrantActiveCampsites
+import com.example.quackapp.View.Entrant.EntrantReservationHistory
 import com.example.quackapp.View.Entrant.EntrantCampsiteReviewsScreen
 import com.example.quackapp.View.Admin.AdminHome
 import com.example.quackapp.View.Admin.AdminImageGallery
@@ -49,7 +48,7 @@ fun QuackApp() {
         composable("UserStart") { UserStart(navController) }
 
         composable("EntrantHome") { EntrantHome(navController) }
-        composable("EntrantActiveCampsites") { EntrantActiveCampsites(navController) }
+        composable("EntrantActiveCampsites") { EntrantReservationHistory(navController) }
 
         composable("UserChatList") { UserChatList(navController) }
 

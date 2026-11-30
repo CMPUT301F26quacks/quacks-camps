@@ -158,7 +158,7 @@ fun AdminConversation(
  * @param userNames Map of device IDs to user display names
  */
 @Composable
-private fun MessageLogCard(
+fun MessageLogCard(
     message: Message,
     userNames: Map<String, String>
 ) {

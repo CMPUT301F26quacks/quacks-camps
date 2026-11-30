@@ -12,6 +12,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.junit.Assert.fail
 
 /**
  * Unit tests validating notification management and entrant alert workflows:
@@ -196,5 +197,95 @@ class NotificationRepositoryTest {
             assertNotNull(list)
         }
         assertTrue("Notification sync callback should invoke gracefully", callbackInvoked)
+    }
+
+    /**
+     * US 02.10.01: Notifications require a title.
+     */
+    @Test
+    fun emptyAnnouncementTitleRejected() {
+
+        var error: Exception? = null
+
+        notificationRepo.sendWaitlistNotification(
+            ownerId = "owner1",
+            campsiteId = "camp1",
+            lotteryId = "lottery1",
+            title = "",
+            message = "Lottery reminder",
+            onSuccess = { fail("Notification should not be sent") },
+            onFail = { error = it }
+        )
+
+        assertEquals(
+            "Title and message cannot be empty",
+            error?.message
+        )
+    }
+
+    /**
+     * US 02.10.01: Notifications require a message.
+     */
+    @Test
+    fun emptyAnnouncementMessageRejected() {
+
+        var error: Exception? = null
+
+        notificationRepo.sendWaitlistNotification(
+            ownerId = "owner1",
+            campsiteId = "camp1",
+            lotteryId = "lottery1",
+            title = "Reminder",
+            message = "   ",
+            onSuccess = { fail("Notification should not be sent") },
+            onFail = { error = it }
+        )
+
+        assertEquals(
+            "Title and message cannot be empty",
+            error?.message
+        )
+    }
+
+    @Test
+    fun missingOwnerIdRejected() {
+
+        var error: Exception? = null
+
+        notificationRepo.sendWaitlistNotification(
+            ownerId = "",
+            campsiteId = "camp1",
+            lotteryId = "lottery1",
+            title = "Reminder",
+            message = "Lottery closes tomorrow",
+            onSuccess = { fail("Notification should not be sent") },
+            onFail = { error = it }
+        )
+
+        assertEquals(
+            "Missing owner, campsite, or lottery ID",
+            error?.message
+        )
+    }
+
+    @Test
+    fun missingLotteryIdRejected() {
+
+        var error: Exception? = null
+
+        notificationRepo.sendWaitlistNotification(
+            ownerId = "owner1",
+            campsiteId = "camp1",
+            lotteryId = "",
+            title = "Reminder",
+            message = "Lottery closes tomorrow",
+            onSuccess = { fail("Notification should not be sent") },
+            onFail = { error = it }
+        )
+
+        assertEquals(
+            "Missing owner, campsite, or lottery ID",
+            error?.message
+        )
     }
 }
