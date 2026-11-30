@@ -102,7 +102,9 @@ class OwnerEditCampController(savedStateHandle: SavedStateHandle) : ViewModel() 
                     cancellationPolicy = campsite.cancellationPolicy
                     selectedTags = campsite.tags.toSet()
                     for (tag in selectedTags) {
-                        tags = tags + tag
+                        if (tag !in tags) {
+                            tags = tags + tag
+                        }
                     }
                     latitude = campsite.latitude
                     longitude = campsite.longitude
