@@ -45,7 +45,7 @@ fun CampsitePolicyConfirmation(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "Campsite Rules & Policies",
+                text = "App Policies",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )

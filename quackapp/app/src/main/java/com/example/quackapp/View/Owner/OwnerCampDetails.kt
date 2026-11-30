@@ -357,7 +357,7 @@ fun OwnerCampDetails(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "${reservation.dateRange} (${reservation.entrantName})",
+                                        text = "User: ${reservation.entrantName}, Booked dates: ${reservation.dateRange}",
                                         fontSize = 16.sp,
                                         modifier = Modifier
                                             .weight(1f)
