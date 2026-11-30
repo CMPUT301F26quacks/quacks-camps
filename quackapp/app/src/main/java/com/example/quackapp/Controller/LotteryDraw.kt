@@ -8,6 +8,7 @@ import com.example.quackapp.Model.LotteryOffer
 import com.example.quackapp.Model.LotteryStatus
 import com.example.quackapp.Model.NotificationRepository
 import com.example.quackapp.View.toDisplayDate
+import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 import kotlin.random.Random
@@ -59,27 +60,58 @@ object LotteryDraw {
                 if (registrationEnd == null || registrationEnd > now) {
                     continue
                 }
-
-                // close the lottery first in a transaction so if 2 people open the app
-                // at the same time it doesnt get drawn twice
-                val closedIt = db.runTransaction { transaction ->
-                    val snapshot = transaction.get(doc.reference)
-                    if (snapshot.getString("status") == LotteryStatus.OPEN.name) {
-                        transaction.update(doc.reference, "status", LotteryStatus.CLOSED.name)
-                        true
-                    } else {
-                        false
-                    }
-                }.await()
-
-                val lottery = doc.toObject(Lottery::class.java)
-                if (closedIt && lottery != null) {
-                    draw(db, lottery)
-                }
+                closeAndDraw(db, doc.reference)
             }
         } catch (e: Exception) {
             Log.w("LotteryDraw", "Couldn't draw the lotteries", e)
         }
+    }
+
+
+    /**
+     * Draws one lottery right now even if registration isnt over yet.
+     * Used by the admin "Draw now" button so we can demo the lottery without waiting.
+     *
+     * @param lotteryId id of the lottery document
+     * @param db the firestore database
+     * @return true if it got drawn, false if it was already closed
+     */
+    suspend fun forceDraw(lotteryId: String, db: FirebaseFirestore = FirebaseFirestore.getInstance()): Boolean {
+        val ref = db.collection("lotteries").document(lotteryId)
+        return closeAndDraw(db, ref)
+    }
+
+
+    /**
+     * Closes the lottery and then draws it.
+     *
+     * @param db the firestore database
+     * @param ref the lottery document
+     * @return true if we closed it and drew it, false if someone else already closed it
+     */
+    private suspend fun closeAndDraw(db: FirebaseFirestore, ref: DocumentReference): Boolean {
+        // close the lottery first in a transaction so if 2 people open the app
+        // at the same time it doesnt get drawn twice
+        val closedIt = db.runTransaction { transaction ->
+            val snapshot = transaction.get(ref)
+            if (snapshot.getString("status") == LotteryStatus.OPEN.name) {
+                transaction.update(ref, "status", LotteryStatus.CLOSED.name)
+                true
+            } else {
+                false
+            }
+        }.await()
+
+        if (!closedIt) {
+            return false
+        }
+        // read it again so we have the waitlist as it was when it closed
+        val lottery = ref.get().await().toObject(Lottery::class.java)
+        if (lottery == null) {
+            return false
+        }
+        draw(db, lottery)
+        return true
     }
 
 
@@ -104,12 +136,10 @@ object LotteryDraw {
         if (title == "") {
             title = "Campsite lottery"
         }
-
         // the booking period is the date range winners can pick
         val dates = mutableListOf<String>()
-        if (lottery.bookingPeriodStart != null && lottery.bookingPeriodEnd != null) {
-            dates.add(lottery.bookingPeriodStart!!.toDisplayDate() + " - " + lottery.bookingPeriodEnd!!.toDisplayDate())
-        }
+        dates.add(campsites[0].availability[0].toDisplayDate() + " - " + campsites[0].availability.last().toDisplayDate())
+
 
         val summaries = campsites.map { camp ->
             CampsiteSummary(

@@ -1,4 +1,4 @@
-package com.example.quackapp.View
+package com.example.quackapp.View.User
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -63,7 +63,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
-import androidx.compose.ui.focus.focusModifier
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -216,7 +216,7 @@ fun UserProfile(
                 text = if (isEditing) {
                     "Manage your personal information"
                 } else {
-                    "Welcome to QuackCamps!"
+                    "Welcome to Quack Camps!"
                 },
 
                 style = MaterialTheme.typography.bodyMedium,
@@ -232,7 +232,7 @@ fun UserProfile(
                     .size(120.dp)
                     .clip(CircleShape)
                     .background(
-                        MaterialTheme.colorScheme.primaryContainer
+                        color = Color(0xFFCCCCCC)
                     ),
 
                 contentAlignment = Alignment.Center
@@ -256,7 +256,7 @@ fun UserProfile(
                         imageVector = Icons.Default.Person,
                         contentDescription = "Default profile picture",
                         modifier = Modifier.size(64.dp),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -268,7 +268,10 @@ fun UserProfile(
                             ActivityResultContracts.PickVisualMedia.ImageOnly
                         )
                     )
-                }
+                },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF248AFF),
+                )
             ) {
                 Text(
                     if (profileImageUrl.isBlank()) {
@@ -433,7 +436,11 @@ fun UserProfile(
 
                     onCheckedChange = {
                         notificationsEnabled = it
-                    }
+                    },
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = Color(0xFF248AFF),
+                        checkedTrackColor = Color.LightGray
+                    )
                 )
             }
 
@@ -454,6 +461,9 @@ fun UserProfile(
                 enabled = deviceId != null &&
                         !isRemovingPicture &&
                         !isSaving,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF248AFF)
+                ),
 
                 onClick = {
 
@@ -680,7 +690,7 @@ fun UserProfile(
 
     //Gets the right Scaffold for the user editing their profile
     if (isEditing && selectedRole == "ENTRANT") {
-        EntrantScaffold(navController) { content(it) }
+        EntrantScaffold(modifier = Modifier, navController) { content(it) }
     } else if (isEditing && selectedRole == "OWNER") {
         OwnerScaffold(navController) { content(it) }
     } else if (isEditing && selectedRole == "ADMIN") {

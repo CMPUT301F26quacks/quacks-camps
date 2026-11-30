@@ -1,7 +1,7 @@
 package com.example.quackapp
 
 import com.example.quackapp.Model.Admin
-import com.example.quackapp.View.startRouteFor
+import com.example.quackapp.View.User.startRouteFor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

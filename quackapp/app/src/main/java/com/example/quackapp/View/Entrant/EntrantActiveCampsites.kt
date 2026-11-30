@@ -2,6 +2,7 @@ package com.example.quackapp.View.Entrant
 
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -43,6 +44,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -60,9 +62,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
@@ -76,6 +82,7 @@ import com.example.quackapp.Model.NotificationType
 import com.example.quackapp.Model.Reservation
 import com.example.quackapp.Model.ReservationCsvExporter
 import com.example.quackapp.Model.ReservationRepository
+import com.example.quackapp.R
 import com.example.quackapp.View.CampsitePolicyConfirmation
 import kotlinx.coroutines.launch
 import java.io.File
@@ -168,13 +175,24 @@ fun EntrantActiveCampsites(
     var selectedDeliveryPreference by remember { mutableStateOf(ConfirmationDeliveryPreference.BOTH) }
 
     EntrantScaffold(
+        modifier = Modifier.padding(top = 0.dp),
         navController = navController,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
+                navigationIcon = {
+                    Image(
+                        painter = painterResource(id = R.drawable.duck),
+                        contentDescription = "Logo",
+                        modifier = Modifier
+                            .padding(start = 12.dp, end = 10.dp)
+                            .size(40.dp),
+                        contentScale = ContentScale.Crop
+                    )
+                },
                 title = {
                     Column {
-                        Text("QuackCamps", fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                        Text("Reservations", fontWeight = FontWeight.Bold, fontSize = 20.sp)
                     }
                 },
                 actions = {
@@ -194,14 +212,14 @@ fun EntrantActiveCampsites(
                             Icon(
                                 imageVector = Icons.Default.Notifications,
                                 contentDescription = "View Notifications",
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer
+                                tint = Color(0xFF248AFF)
                             )
                         }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    containerColor = Color.White,
+                    titleContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             )
         }
@@ -211,14 +229,27 @@ fun EntrantActiveCampsites(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            PrimaryTabRow(selectedTabIndex = selectedTabIndex) {
+            PrimaryTabRow(
+                selectedTabIndex = selectedTabIndex,
+                indicator = {
+                    TabRowDefaults.PrimaryIndicator(
+                        modifier = Modifier.tabIndicatorOffset(selectedTabIndex, matchContentSize = true),
+                        color = Color(0xFF248AFF),
+                        width = Dp.Unspecified
+
+                    )
+                }
+
+            ) {
                 Tab(
                     selected = selectedTabIndex == 0,
                     onClick = { selectedTabIndex = 0 },
                     text = {
                         Text(
                             "Active Reservations (${activeReservations.size})",
-                            fontWeight = if (selectedTabIndex == 0) FontWeight.Bold else FontWeight.Normal
+                            fontWeight = if (selectedTabIndex == 0) FontWeight.Bold
+                                            else FontWeight.Normal,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 )
@@ -228,7 +259,9 @@ fun EntrantActiveCampsites(
                     text = {
                         Text(
                             "Lottery Wins (${pendingOffers.size})",
-                            fontWeight = if (selectedTabIndex == 1) FontWeight.Bold else FontWeight.Normal
+                            fontWeight = if (selectedTabIndex == 1) FontWeight.Bold
+                                            else FontWeight.Normal,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 )
@@ -239,7 +272,9 @@ fun EntrantActiveCampsites(
                     text = {
                         Text(
                             "Past Reservations (${pastReservations.size})",
-                            fontWeight = if (selectedTabIndex == 2) FontWeight.Bold else FontWeight.Normal
+                            fontWeight = if (selectedTabIndex == 2) FontWeight.Bold
+                                            else FontWeight.Normal,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 )
@@ -328,7 +363,7 @@ fun EntrantActiveCampsites(
 
                     // US 01.05.02: Choose confirmation receipt delivery method
                     Text(
-                        "Receive Confirmation (US 01.05.02):",
+                        "Receive Confirmation:",
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.primary
@@ -515,16 +550,23 @@ fun ActiveReservationsList(
                     "No Active Reservations",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     "You do not currently have any confirmed bookings.",
                     fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.outline
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 16.dp)
                 )
                 Spacer(modifier = Modifier.height(16.dp))
-                Button(onClick = onGoToLotteryWins) {
+                Button(onClick = onGoToLotteryWins,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF248AFF),
+                        contentColor = Color.White
+                    )
+                ) {
                     Text("Check Lottery Wins")
                 }
             }
@@ -690,7 +732,7 @@ fun LotteryOffersList(
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
-                            text = "Recent Draw Results (US 01.03.02):",
+                            text = "Recent Draw Results:",
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.primary
@@ -733,13 +775,15 @@ fun LotteryOffersList(
                             "No Pending Lottery Wins",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = Color.Black
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             "When you win an active lottery, your booking invitation with available dates will appear here.",
                             fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.outline
+                            color = Color.Black,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 16.dp)
                         )
                     }
                 }
@@ -865,7 +909,7 @@ fun LotteryOfferCard(
 
             // Available Dates Selector (US 01.04.01)
             Text(
-                text = "Available Dates for Stay (US 01.04.01):",
+                text = "Available Dates for Stay:",
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.primary
@@ -894,7 +938,7 @@ fun LotteryOfferCard(
 
             // Reusing shared DateRangePickerField (US 01.04.01 / Figma calendar booking)
             DateRangePickerField(
-                label = "Pick Custom Dates (US 01.04.01)",
+                label = "Pick Custom Dates",
                 startMillis = customStartMillis,
                 endMillis = customEndMillis,
                 minDateMillis = todayUtcMillis(),
@@ -1175,7 +1219,9 @@ fun PastReservationsList(
                 Text(
                     "Past, declined, or cancelled reservations will appear here.",
                     fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.outline
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
         }

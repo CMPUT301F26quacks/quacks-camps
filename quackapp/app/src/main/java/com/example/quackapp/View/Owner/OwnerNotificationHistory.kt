@@ -108,7 +108,7 @@ fun OwnerNotificationHistory(
                 viewModel.announcements.isEmpty() -> {
 
                     Text(
-                        text = "YOu haven't sent any notifications yet",
+                        text = "You haven't sent any notifications yet",
                         modifier = Modifier.align(Alignment.Center)
                     )
                 }

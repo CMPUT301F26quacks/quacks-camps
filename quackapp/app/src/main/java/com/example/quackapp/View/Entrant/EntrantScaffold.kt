@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
 import com.example.quackapp.Model.NavBarLists
 import com.example.quackapp.View.NavBar
@@ -21,6 +22,7 @@ import com.example.quackapp.View.Owner.isOwnerMode
  */
 @Composable
 fun EntrantScaffold(
+    modifier: Modifier = Modifier,
     navController: NavController,
     topBar: @Composable () -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
@@ -28,6 +30,7 @@ fun EntrantScaffold(
 ) {
     LaunchedEffect(Unit) { isOwnerMode = false }
     Scaffold(
+        modifier = modifier,
         topBar = topBar,
         snackbarHost = snackbarHost,
         //Bottom Navigation Bar for Entrant
