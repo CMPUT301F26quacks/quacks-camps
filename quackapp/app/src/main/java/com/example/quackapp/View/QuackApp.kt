@@ -1,6 +1,7 @@
 package com.example.quackapp.View
 
 import androidx.compose.runtime.Composable
+import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -135,6 +136,13 @@ fun QuackApp() {
             OwnerNotificationHistory(
                 navController = navController
             )
+        }
+
+        composable(
+            route = "OwnerCampsiteReviews/{campId}",
+            arguments = listOf(navArgument("campId") { type = NavType.StringType })
+        ) {
+           OwnerCampsiteReviews(navController)
         }
 
         composable("AdminHome") { AdminHome(navController) }

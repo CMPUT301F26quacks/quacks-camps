@@ -1,6 +1,4 @@
 package com.example.quackapp.View.Owner
-
-//import com.example.quackapp.Model.ListCampInLotteryRoute
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -135,9 +134,23 @@ fun OwnerCampDetails(
             }
 
             Spacer(modifier = Modifier.height(8.dp))
-            //rating?
-            Text(text = "Rating: ", fontSize = 30.sp)
-            Text(text = viewModel.rating, fontSize = 24.sp)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(text = "Rating: ", fontSize = 24.sp)
+                    Text(text = viewModel.rating, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                }
+                OutlinedButton(
+                    onClick = { navController.navigate("OwnerCampsiteReviews/${viewModel.campsiteId}") }
+                ) {
+                    Text("View Reviews")
+                }
+            }
 
             Spacer(modifier = Modifier.height(8.dp))
 
