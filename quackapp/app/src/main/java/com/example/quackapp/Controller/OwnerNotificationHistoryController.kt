@@ -25,25 +25,17 @@ data class SentAnnouncement(
  * Supports US 02.10.02.
  */
 class OwnerNotificationHistoryController : ViewModel() {
-
     private val repo = NotificationRepository.getInstance()
-
     private var listener: ListenerRegistration? = null
-
     private var cleared = false
-
     var announcements by mutableStateOf<List<SentAnnouncement>>(emptyList())
         private set
-
     var isLoading by mutableStateOf(true)
         private set
-
     var errorMessage by mutableStateOf<String?>(null)
         private set
-
     var campsiteNames by mutableStateOf<Map<String, String>>(emptyMap())
         private set
-
     private val requestedCampsiteIds = mutableSetOf<String>()
 
     init {

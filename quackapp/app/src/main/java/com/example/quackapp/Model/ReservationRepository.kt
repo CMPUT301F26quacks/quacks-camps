@@ -6,6 +6,7 @@ import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.tasks.await
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -424,6 +425,36 @@ class ReservationRepository private constructor() {
                 onResult?.invoke(localMatches)
             }
     }
+
+    /**
+     * Starts a live Firestore listener for all reservations of one campsite (any status).
+     * Local state for that campsite is replaced on every snapshot, so status changes
+     * (cancelled, rejected, completed) and deletions show up immediately.
+     *
+     * The caller owns the returned registration and must call remove() when done.
+     *
+     * @param campsiteId The campsite identifier.
+     * @return the listener registration, or null if Firestore is unavailable (e.g. unit tests).
+     */
+    fun listenToReservationsForCampsite(campsiteId: String): ListenerRegistration? {
+        val db = firestore ?: return null
+
+        return db.collection("reservations")
+            .whereEqualTo("campsiteId", campsiteId)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    Log.w("ReservationRepo", "Error listening to campsite reservations", error)
+                    return@addSnapshotListener
+                }
+                if (snapshot == null) return@addSnapshotListener
+
+                val fetched = snapshot.documents.mapNotNull { it.toObject(Reservation::class.java) }
+                _reservations.update { current ->
+                    fetched + current.filter { it.campsiteId != campsiteId }
+                }
+            }
+    }
+
 
     /**
      * Fetches confirmed reservations for a campsite from Firestore ("reservations"),

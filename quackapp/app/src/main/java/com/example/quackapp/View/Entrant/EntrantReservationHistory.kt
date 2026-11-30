@@ -127,7 +127,6 @@ fun EntrantReservationHistory(
     val reservations by repository.reservations.collectAsState()
     val offers by repository.offers.collectAsState()
     val notifications by notificationRepo.notifications.collectAsState()
-    var entrantName by remember { mutableStateOf("") }
     var deviceId by remember { mutableStateOf("") }
 
     // Live sync of this entrant's reservations, lottery offers and notifications with Cloud Firestore
@@ -142,9 +141,6 @@ fun EntrantReservationHistory(
                 Toast.makeText(context, "Unable to identify this device", Toast.LENGTH_SHORT).show()
             }
         )
-    }
-    LaunchedEffect(deviceId) {
-        if (deviceId.isNotBlank()) entrantName = repository.findName(deviceId)
     }
 
     val activeReservations = remember(reservations, deviceId) {
@@ -313,18 +309,16 @@ fun EntrantReservationHistory(
                 )
 
                 1 -> LotteryOffersList(
-                    entrantName = entrantName,
                     offers = pendingOffers,
                     notifications = notifications,
                     onDecline = { offer -> offerToDecline = offer },
-                    onConfirm = { offer, campsite, chosenDate, numGuests, entrantName ->
+                    onConfirm = { offer, campsite, chosenDate, numGuests ->
                         val res = repository.confirmReservation(
                             offerId = offer.id,
                             campsiteId = campsite.campsiteId,
                             chosenDate = chosenDate,
                             numGuests = numGuests,
                             deviceId = deviceId,
-                            entrantName = entrantName
                         )
                         if (res != null) {
                             confirmedReservationForDialog = res
@@ -710,11 +704,10 @@ fun ReservationCard(
  */
 @Composable
 fun LotteryOffersList(
-    entrantName: String,
     offers: List<LotteryOffer>,
     notifications: List<AppNotification>,
     onDecline: (LotteryOffer) -> Unit,
-    onConfirm: (offer: LotteryOffer, campsite: CampsiteSummary, chosenDate: String, numGuests: Int, entrantName: String) -> Unit
+    onConfirm: (offer: LotteryOffer, campsite: CampsiteSummary, chosenDate: String, numGuests: Int) -> Unit
 ) {
     val lossNotifications = remember(notifications) {
         notifications.filter { it.type == NotificationType.LOTTERY_LOSS }
@@ -794,11 +787,10 @@ fun LotteryOffersList(
         } else {
             items(offers, key = { it.id }) { offer ->
                 LotteryOfferCard(
-                    entrantName = entrantName,
                     offer = offer,
                     onDecline = { onDecline(offer) },
                     onConfirm = { campsite, chosenDate, numGuests ->
-                        onConfirm(offer, campsite, chosenDate, numGuests, entrantName)
+                        onConfirm(offer, campsite, chosenDate, numGuests)
                     }
                 )
             }
@@ -811,7 +803,6 @@ fun LotteryOffersList(
  */
 @Composable
 fun LotteryOfferCard(
-    entrantName: String,
     offer: LotteryOffer,
     onDecline: () -> Unit,
     onConfirm: (campsite: CampsiteSummary, chosenDate: String, numGuests: Int) -> Unit
