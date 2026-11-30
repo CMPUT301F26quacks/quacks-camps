@@ -1019,22 +1019,22 @@ fun LotteryOfferCard(
             }
             // Estimated Total
             AnimatedVisibility(numNights > 0) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text("Estimated Total (${numNights} nights):", fontWeight = FontWeight.Medium)
-                Text(
-                    "$${
-                        String.format(
-                            Locale.US,
-                            "%.2f",
-                            currentCampsite.pricePerNight * numNights
-                        )
-                    } CAD",
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("Estimated Total (${numNights} nights):", fontWeight = FontWeight.Medium)
+                    Text(
+                        "$${
+                            String.format(
+                                Locale.US,
+                                "%.2f",
+                                currentCampsite.pricePerNight * numNights
+                            )
+                        } CAD",
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
 
