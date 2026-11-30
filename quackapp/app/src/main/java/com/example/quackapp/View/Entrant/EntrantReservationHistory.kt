@@ -117,7 +117,7 @@ enum class ConfirmationDeliveryPreference(val label: String) {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EntrantActiveCampsites(
+fun EntrantReservationHistory(
     navController: NavController,
     repository: ReservationRepository = remember { ReservationRepository.getInstance() },
     notificationRepo: NotificationRepository = remember { NotificationRepository.getInstance() }
