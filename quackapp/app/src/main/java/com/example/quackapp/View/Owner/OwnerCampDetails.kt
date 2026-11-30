@@ -431,7 +431,7 @@ fun OwnerCampDetails(
                                 text = "No active lottery for this campsite.",
                                 fontSize = 16.sp
                             )
-                        } else if (viewModel.waitlistEntrants.isEmpty()) {
+                        } else if (currentLottery.status.name != "OPEN" || viewModel.waitlistEntrants.isEmpty()) {
                             Text(
                                 text = "No entrants have joined the waitlist yet.",
                                 fontSize = 16.sp
