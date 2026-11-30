@@ -9,13 +9,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.quackapp.Model.Campsite
 import com.example.quackapp.Model.Lottery
+import com.example.quackapp.Model.NotificationRepository
 import com.example.quackapp.Model.Reservation
 import com.example.quackapp.Model.ReservationRepository
 import com.example.quackapp.Model.SaveStatus
-import com.example.quackapp.Model.Message
-import com.example.quackapp.Model.NotificationRepository
 import com.google.firebase.Firebase
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.firestore
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -26,8 +27,8 @@ import kotlin.coroutines.cancellation.CancellationException
 /**
  * Controller for the "Detailed Campsite" screen.
  *
- * Fetches a campsite from Firestore and stores its fields into their
- * respective state variables
+ * Fetches a campsite from Firestore once, then keeps its [Lottery] (status, waitlist, and so on)
+ * live with Firestore snapshot listeners.
  *
  * @param savedStateHandle a map used to access outside data. Used to get campsiteId in this case
  * @property campsiteId unique camp ID. This is the camp whose details we grab from Firestore
@@ -42,6 +43,8 @@ import kotlin.coroutines.cancellation.CancellationException
  * @property selectedTags campsite's tags
  * @property latitude campsite's map latitude
  * @property longitude campsite's map longitude
+ * @property lottery the camp's current [Lottery], kept live. Null if there is none (or it was deleted)
+ * @property waitlistUsers entrant ID to display name for everyone on the waitlist, kept live
  * @property isLoading status of loading the campsite from Firestore
  * @property _status private status of loading info from Firestore. Holds error messages too
  * @property status public status of loading info from Firestore. Holds error messages too
@@ -66,6 +69,7 @@ class OwnerCampDetailsController(savedStateHandle: SavedStateHandle): ViewModel(
     var latitude by mutableDoubleStateOf(0.00)
     var longitude by mutableDoubleStateOf(0.00)
     var lottery by mutableStateOf<Lottery?>(null)
+        private set
     var lotteryId by mutableStateOf<String?>(null)
     var isLoading by mutableStateOf(true)
         private set
@@ -90,11 +94,22 @@ class OwnerCampDetailsController(savedStateHandle: SavedStateHandle): ViewModel(
     var notificationSentCount by mutableStateOf<Int?>(null)
         private set
 
+    // live listeners, removed in onCleared
+    private var lotteryListener: ListenerRegistration? = null
+    private var waitlistListener: ListenerRegistration? = null
+
+    // entrant IDs from the "waitlist" collection, used when the lottery document's own list is empty
+    private var collectionWaitlistIds: List<String> = emptyList()
+
+    // entrant ID to display name, so a waitlist change only looks up the new people
+    private val nameCache = mutableMapOf<String, String>()
+    private var waitlistJob: Job? = null
+
     /**
      * Initialization
      *
-     * Takes all data from the given campId from Firestore and fill
-     * each state variable with its value
+     * Reads the campsite once and fills each state variable with its value,
+     * then starts listening to its lottery so status and waitlist stay current.
      */
     init {
         viewModelScope.launch {
@@ -114,47 +129,11 @@ class OwnerCampDetailsController(savedStateHandle: SavedStateHandle): ViewModel(
                     rating = campsite.rating.toString()
                     longitude = campsite.longitude
                     latitude = campsite.latitude
-                }
-                else {
+                } else {
                     _status.value = SaveStatus.Error("Campsite not found")
                 }
-                if (lotteryId != null){
-                    val existingLottery = lotteryRef.document(lotteryId!!).get().await().toObject(Lottery::class.java)
-                    lottery = existingLottery
 
-                    //Loads waitlist entrants from Lottery.waitlist
-                    val rawIds = existingLottery?.waitlist?.filter { it.isNotBlank() } ?: emptyList()
-                    val entryIds = if (rawIds.isNotEmpty()) {
-                        rawIds
-                    } else {
-                        val waitlistSnap = Firebase.firestore.collection("waitlist")
-                            .whereEqualTo("lotteryID", lotteryId!!)
-                            .get()
-                            .await()
-                        waitlistSnap.documents
-                            .mapNotNull { it.getString("entrantID") }
-                            .filter { it.isNotBlank() }
-                    }
-
-                    //looks for each entrant's name from the "users" collection
-                    val usersRef = Firebase.firestore.collection("users")
-
-                    val users = mutableMapOf<String, String>()
-
-                    for (id in entryIds.distinct()) {
-
-                        val userDoc = usersRef.document(id).get().await()
-
-                        val userName = userDoc.getString("name")?.trim()
-
-                        users[id] = userName
-                            ?.takeIf { it.isNotBlank() }
-                            ?: "Entrant"
-                    }
-
-                    waitlistUsers = users
-
-                }
+                lotteryId?.takeIf { it.isNotBlank() }?.let { listenToLottery(it) }
 
                 ReservationRepository.getInstance()
                     .getConfirmedReservations(campsiteId) { reservations ->
@@ -168,7 +147,86 @@ class OwnerCampDetailsController(savedStateHandle: SavedStateHandle): ViewModel(
                 isLoading = false
             }
         }
+    }
 
+    /**
+     * Starts live listeners for the lottery document and for the "waitlist" collection.
+     * Every change updates [lottery] and rebuilds [waitlistUsers].
+     *
+     * @param id unique ID of the lottery to follow
+     */
+    private fun listenToLottery(id: String) {
+        lotteryListener?.remove()
+        waitlistListener?.remove()
+
+        lotteryListener = lotteryRef.document(id).addSnapshotListener { snapshot, error ->
+            if (error != null) {
+                _status.value = SaveStatus.Error(error.message ?: "Lost connection to the lottery")
+                return@addSnapshotListener
+            }
+            lottery = try {
+                snapshot?.toObject(Lottery::class.java)   // null if the lottery was deleted
+            } catch (_: Exception) {
+                null
+            }
+            refreshWaitlist()
+        }
+
+        // Only matters if entrants are stored in the "waitlist" collection instead of the lottery document
+        waitlistListener = Firebase.firestore.collection("waitlist")
+            .whereEqualTo("lotteryID", id)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) return@addSnapshotListener
+                collectionWaitlistIds = snapshot?.documents
+                    ?.mapNotNull { it.getString("entrantID") }
+                    ?.filter { it.isNotBlank() }
+                    ?: emptyList()
+                refreshWaitlist()
+            }
+    }
+
+    /**
+     * Rebuilds [waitlistUsers] from the current lottery and waitlist collection.
+     * A newer change cancels an older rebuild still in progress.
+     */
+    private fun refreshWaitlist() {
+        waitlistJob?.cancel()
+        val ids = (lottery?.waitlist?.filter { it.isNotBlank() }.orEmpty()
+            .ifEmpty { collectionWaitlistIds })
+            .distinct()
+
+        waitlistJob = viewModelScope.launch {
+            val users = LinkedHashMap<String, String>()
+            for (entrantId in ids) {
+                users[entrantId] = entrantName(entrantId)
+            }
+            waitlistUsers = users
+        }
+    }
+
+    /**
+     * Looks up an entrant's display name in the "users" collection, remembering it for next time.
+     *
+     * @param entrantId unique ID of the entrant
+     * @return the entrant's name, or "Entrant" if they have none or it can't be read
+     */
+    private suspend fun entrantName(entrantId: String): String {
+        nameCache[entrantId]?.let { return it }
+        return try {
+            val doc = Firebase.firestore.collection("users").document(entrantId).get().await()
+            val found = doc.getString("name")?.trim()?.takeIf { it.isNotBlank() } ?: "Entrant"
+            nameCache[entrantId] = found
+            found
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            "Entrant"   // not cached, so the next update tries again
+        }
+    }
+
+    override fun onCleared() {
+        lotteryListener?.remove()
+        waitlistListener?.remove()
     }
 
     /**

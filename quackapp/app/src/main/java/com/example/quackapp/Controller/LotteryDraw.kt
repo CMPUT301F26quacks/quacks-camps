@@ -57,7 +57,9 @@ object LotteryDraw {
             for (doc in openLotteries.documents) {
                 val registrationEnd = doc.getLong("registrationPeriodEnd")
                 // skip if theres no end date or registration is still going
-                if (registrationEnd == null || registrationEnd > now) {
+                // +86400000 since the milliseconds convert to 12:00am of that day
+                // so the lottery should draw at the beginning of the next day
+                if (registrationEnd == null || (registrationEnd + 86400000) > now) {
                     continue
                 }
                 closeAndDraw(db, doc.reference)
