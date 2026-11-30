@@ -2,6 +2,7 @@ package com.example.quackapp
 
 import com.example.quackapp.Model.Entrant
 import com.example.quackapp.Model.OfferStatus
+import com.example.quackapp.Model.Reservation
 import com.example.quackapp.Model.ReservationRepository
 import com.example.quackapp.Model.ReservationStatus
 import org.junit.Assert.assertEquals
@@ -27,11 +28,11 @@ class ReservationRepositoryTest {
     @Before
     fun setUp() {
         repository = ReservationRepository.getInstance()
-        repository.resetToMockData()
+        repository.setLocalData(ReservationTestData.reservations, ReservationTestData.offers)
     }
 
     @Test
-    fun testInitialMockDataLoadsActiveReservationsAndOffers() {
+    fun testTestDataLoadsActiveReservationsAndOffers() {
         val activeReservations = repository.getActiveReservations()
         val pendingOffers = repository.getPendingOffers()
 
@@ -136,7 +137,7 @@ class ReservationRepositoryTest {
     @Test
     fun testEntrantModelIntegration() {
         val entrant = Entrant(
-            deviceId = "default_device",
+            deviceId = ReservationTestData.DEVICE,
             name = "Test Entrant",
             email = "entrant@ualberta.ca",
             phoneNumber = "780-555-0100"
@@ -160,5 +161,69 @@ class ReservationRepositoryTest {
         val updatedActive = repository.getActiveReservations()
         assertEquals(initialActiveCount - 1, updatedActive.size)
         assertFalse(updatedActive.any { it.id == activeReservation.id })
+    }
+
+    /**
+     * US 01.04.01: Entrant can add custom calendar date range and confirm reservation.
+     */
+    @Test
+    fun testAddAvailableDateRangeAndConfirm() {
+        val offer = repository.getPendingOffers().first { it.id == "offer-banff-01" }
+        val customRange = "Jul 10, 2027 - Jul 14, 2027"
+
+        repository.addAvailableDateRange(offer.id, customRange)
+        val updatedOffer = repository.getPendingOffers().first { it.id == offer.id }
+        assertTrue("Updated offer should contain custom date range", updatedOffer.availableDateRanges.contains(customRange))
+
+        val reservation = repository.confirmReservation(
+            offerId = offer.id,
+            campsiteId = offer.campsites.first().campsiteId,
+            chosenDate = customRange,
+            numGuests = 2,
+            deviceId = "test-custom-date-device"
+        )
+
+        assertNotNull("Reservation with custom calendar dates should succeed", reservation)
+        assertEquals(customRange, reservation?.dateRange)
+    }
+
+    /**
+     * US 01.06.01: An entrant only sees their own reservations and offers, never another user's.
+     */
+    @Test
+    fun testOtherEntrantSeesNoReservationsOrOffers() {
+        assertTrue(repository.getActiveReservations("another_device").isEmpty())
+        assertTrue(repository.getPendingOffers("another_device").isEmpty())
+    }
+
+    @Test
+    fun testSyncFromFirestoreSafeFallback() {
+        var callbackInvoked = false
+        repository.syncFromFirestore("test-device") { resList ->
+            callbackInvoked = true
+            assertNotNull(resList)
+        }
+        assertTrue("Firestore sync callback should complete gracefully in test mode", callbackInvoked)
+    }
+
+    /**
+     * US 01.06.01: active reservations show the soonest stay first,
+     * and ones with a date we cant read go at the end.
+     */
+    @Test
+    fun testActiveReservationsSortedByDate() {
+        val august = Reservation(id = "aug", dateRange = "Aug 3, 2027 - Aug 5, 2027")
+        val badDate = Reservation(id = "bad", dateRange = "sometime")
+        val june = Reservation(id = "june", dateRange = "Jun 10, 2027 - Jun 12, 2027")
+        val decLastYear = Reservation(id = "dec", dateRange = "Dec 20, 2026 - Dec 22, 2026")
+        repository.setLocalData(listOf(august, badDate, june, decLastYear), emptyList())
+
+        val active = repository.getActiveReservations()
+
+        assertEquals(4, active.size)
+        assertEquals("dec", active[0].id)
+        assertEquals("june", active[1].id)
+        assertEquals("aug", active[2].id)
+        assertEquals("bad", active[3].id)
     }
 }
