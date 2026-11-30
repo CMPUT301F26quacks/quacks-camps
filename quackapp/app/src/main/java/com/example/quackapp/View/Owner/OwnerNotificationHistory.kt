@@ -145,7 +145,7 @@ fun OwnerNotificationHistory(
      * Displays a single announcement and its recipients.
      */
     @Composable
-    private fun AnnouncementCard(
+    fun AnnouncementCard(
         announcement: SentAnnouncement,
         campsiteName: String?
     ) {

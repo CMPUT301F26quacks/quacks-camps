@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.compose.ui.platform.testTag
 import com.example.quackapp.Controller.DeviceIdGetter
 import com.example.quackapp.Controller.UserRepository
 import com.example.quackapp.Model.Admin
@@ -365,7 +366,9 @@ fun UserProfile(
                 label = { Text("Name") },
                 isError = nameError != null,
                 supportingText = { nameError?.let { Text(it) }},
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("profileName")
             )
 
             OutlinedTextField(
@@ -440,7 +443,9 @@ fun UserProfile(
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = Color(0xFF248AFF),
                         checkedTrackColor = Color.LightGray
-                    )
+                    ),
+
+                    modifier = Modifier.testTag("notificationSwitch")
                 )
             }
 
@@ -629,13 +634,15 @@ fun UserProfile(
                         text = """
                         
                         Thank you for using QuackCamps!
-                        1. Have fun!
-                        2. Walk up to the lemonade stand
+                        1. Be a duck.
+                        2. Walk up to the lemonade stand.
                         3. Say to the man, running the stand:
                         4. "Hey! ... got any grapes?"
                         
                     """.trimIndent(),
-                        modifier = Modifier.padding(12.dp)
+                        modifier = Modifier
+                            .padding(12.dp)
+                            .testTag("policyContent")
                     )
                 }
 

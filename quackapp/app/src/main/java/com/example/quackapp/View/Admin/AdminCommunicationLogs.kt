@@ -172,7 +172,7 @@ private fun NotificationLogs(
  * sender, recipient, and associated campsite.
  */
 @Composable
-private fun NotificationLogCard(
+fun NotificationLogCard(
     notification: AppNotification,
     userNames: Map<String, String>,
     campsiteNames: Map<String, String>
