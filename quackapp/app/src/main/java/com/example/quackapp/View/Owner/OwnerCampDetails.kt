@@ -419,8 +419,9 @@ fun OwnerCampDetails(
                     )
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
+                        val displayedCount = if (currentLottery.status.name != "OPEN") 0 else viewModel.waitlistEntrants.size
                         Text(
-                            text = "Lottery Waitlist (${viewModel.waitlistEntrants.size})",
+                            text = "Lottery Waitlist ($displayedCount)",
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp
                         )

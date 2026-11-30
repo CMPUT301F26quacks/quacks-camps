@@ -23,7 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun CampsitePolicyConfirmation(
+fun AppPolicyConfirmation(
     rules: List<String> = emptyList(),
     policyText: String = "Have fun",
     checked: Boolean,
