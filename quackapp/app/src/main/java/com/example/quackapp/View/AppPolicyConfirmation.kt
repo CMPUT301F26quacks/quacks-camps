@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -18,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -80,7 +82,8 @@ fun AppPolicyConfirmation(
                 Checkbox(
                     checked = checked,
                     onCheckedChange = onCheckedChange,
-                    modifier = Modifier.testTag("policyConfirmationCheckbox")
+                    modifier = Modifier.testTag("policyConfirmationCheckbox"),
+                    colors = CheckboxDefaults.colors(Color(0xFFFFC107))
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(

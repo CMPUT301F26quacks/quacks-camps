@@ -6,9 +6,11 @@ import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.tasks.await
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Repository and Controller for managing Entrant reservations and lottery win offers.
@@ -139,6 +141,27 @@ class ReservationRepository private constructor() {
     }
 
     /**
+     * Finds a users id based on the device ID
+     * @return a string wth their name or null
+     */
+    suspend fun findName(deviceId: String): String {
+        val db = firestore ?: return "Unknown User"
+        return try {
+            db.collection("users").document(deviceId).get().await()
+                .getString("name")
+                ?.trim()
+                ?.takeIf { it.isNotBlank() }
+                ?: "Unknown User"
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("ReservationRepo", "Couldn't look up user name", e)
+            "Unknown User"
+        }
+    }
+    // from cohen:
+    // Why would entrant name be optional???
+    /**
      * Confirms a reservation following a lottery win.
      * US 01.05.01: As an entrant, I want to receive confirmation of my campsite reservation.
      *
@@ -172,13 +195,14 @@ class ReservationRepository private constructor() {
         updatedOffers[offerIndex] = updatedOffer
         _offers.value = updatedOffers
 
+
         // Create confirmed reservation
         val reservation = Reservation(
             campsiteId = campsite.campsiteId,
             campsiteName = campsite.name,
             campsiteLocation = campsite.location,
             entrantDeviceId = deviceId,
-            entrantName = entrantName.ifBlank { "Entrant (${deviceId.take(6)})" },
+            entrantName = entrantName,
             dateRange = chosenDate,
             numGuests = numGuests.coerceIn(1, campsite.maxOccupancy),
             totalPrice = campsite.pricePerNight * 2, // assume 2-night weekend stay

@@ -127,7 +127,7 @@ fun EntrantReservationHistory(
     val reservations by repository.reservations.collectAsState()
     val offers by repository.offers.collectAsState()
     val notifications by notificationRepo.notifications.collectAsState()
-
+    var entrantName by remember { mutableStateOf("") }
     var deviceId by remember { mutableStateOf("") }
 
     // Live sync of this entrant's reservations, lottery offers and notifications with Cloud Firestore
@@ -142,6 +142,9 @@ fun EntrantReservationHistory(
                 Toast.makeText(context, "Unable to identify this device", Toast.LENGTH_SHORT).show()
             }
         )
+    }
+    LaunchedEffect(deviceId) {
+        if (deviceId.isNotBlank()) entrantName = repository.findName(deviceId)
     }
 
     val activeReservations = remember(reservations, deviceId) {
@@ -310,16 +313,18 @@ fun EntrantReservationHistory(
                 )
 
                 1 -> LotteryOffersList(
+                    entrantName = entrantName,
                     offers = pendingOffers,
                     notifications = notifications,
                     onDecline = { offer -> offerToDecline = offer },
-                    onConfirm = { offer, campsite, chosenDate, numGuests ->
+                    onConfirm = { offer, campsite, chosenDate, numGuests, entrantName ->
                         val res = repository.confirmReservation(
                             offerId = offer.id,
                             campsiteId = campsite.campsiteId,
                             chosenDate = chosenDate,
                             numGuests = numGuests,
-                            deviceId = deviceId
+                            deviceId = deviceId,
+                            entrantName = entrantName
                         )
                         if (res != null) {
                             confirmedReservationForDialog = res
@@ -705,10 +710,11 @@ fun ReservationCard(
  */
 @Composable
 fun LotteryOffersList(
+    entrantName: String,
     offers: List<LotteryOffer>,
     notifications: List<AppNotification>,
     onDecline: (LotteryOffer) -> Unit,
-    onConfirm: (offer: LotteryOffer, campsite: CampsiteSummary, chosenDate: String, numGuests: Int) -> Unit
+    onConfirm: (offer: LotteryOffer, campsite: CampsiteSummary, chosenDate: String, numGuests: Int, entrantName: String) -> Unit
 ) {
     val lossNotifications = remember(notifications) {
         notifications.filter { it.type == NotificationType.LOTTERY_LOSS }
@@ -788,10 +794,11 @@ fun LotteryOffersList(
         } else {
             items(offers, key = { it.id }) { offer ->
                 LotteryOfferCard(
+                    entrantName = entrantName,
                     offer = offer,
                     onDecline = { onDecline(offer) },
                     onConfirm = { campsite, chosenDate, numGuests ->
-                        onConfirm(offer, campsite, chosenDate, numGuests)
+                        onConfirm(offer, campsite, chosenDate, numGuests, entrantName)
                     }
                 )
             }
@@ -804,6 +811,7 @@ fun LotteryOffersList(
  */
 @Composable
 fun LotteryOfferCard(
+    entrantName: String,
     offer: LotteryOffer,
     onDecline: () -> Unit,
     onConfirm: (campsite: CampsiteSummary, chosenDate: String, numGuests: Int) -> Unit
@@ -909,9 +917,7 @@ fun LotteryOfferCard(
                 text = "Available Dates for Stay:",
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.primary
             )
-            Spacer(modifier = Modifier.height(4.dp))
             // From cohen: why would there be multiple date ranges???
 
 //            offer.availableDateRanges.forEach { dateRange ->
@@ -1033,7 +1039,7 @@ fun LotteryOfferCard(
                             )
                         } CAD",
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = Color(0xFFEF0000)
                     )
                 }
             }
@@ -1063,6 +1069,7 @@ fun LotteryOfferCard(
                 }
 
                 Button(
+                    colors = ButtonDefaults.buttonColors(Color(0xFFFF9800)),
                     onClick = {
                         if (selectedDateRange.isNotBlank()) {
                             onConfirm(currentCampsite, selectedDateRange, guestCount)
