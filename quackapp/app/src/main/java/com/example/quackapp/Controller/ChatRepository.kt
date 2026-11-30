@@ -7,6 +7,12 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Source
+import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import com.google.firebase.storage.FirebaseStorage
 
 /**
  * Repository responsible for creating, retrieving and managing
@@ -214,7 +220,6 @@ object ChatRepository {
     /**
      * Sends a text message within a chat and updates its summary.
      *
-     *
      * The recipient of the message is determined based on the chat participants' device IDs.
      *
      * @param chatId Conversation receiving the message
@@ -223,18 +228,19 @@ object ChatRepository {
      * @param onSuccess Called after message is successfully sent
      * @param onFail Called is message can't be sent
      */
+
     fun sendMessage(
         chatId: String,
         senderId: String,
         message: String,
         onSuccess: () -> Unit,
-        onFail: (Exception) -> Unit
+        onFail: (Exception) -> Unit,
+        imageUri: Uri? = null
     ) {
 
         val messageText = message.trim()
 
-        // prevents blank messages from being sent
-        if (messageText.isBlank()) {
+        if (messageText.isBlank() && imageUri == null) {
             onFail(Exception("Message can't be empty"))
             return
         }
@@ -244,58 +250,113 @@ object ChatRepository {
         val chatRef = database.collection("chats")
             .document(chatId)
 
-        // firebase automatically creates a unique message ID per message
         val messageRef = chatRef.collection("messages")
             .document()
 
-        database.runTransaction { transaction ->
+        fun storeMessage(imageUrl: String) {
 
-            val chat = transaction.get(chatRef)
-                .toObject(Chat::class.java)
-                ?: throw Exception("Chat not found")
+            database.runTransaction { transaction ->
 
-            if (senderId !in chat.participantIds) {
-                throw Exception("You are not a participant in this chat")
-            }
+                val chat = transaction.get(chatRef)
+                    .toObject(Chat::class.java)
+                    ?: throw Exception("Chat not found")
 
-            // determines message recipient
-            val recipientId = when (senderId) {
-                chat.entrantId -> chat.ownerId
-                chat.ownerId -> chat.entrantId
-                else -> throw Exception("Invalid sender")
-            }
+                if (senderId !in chat.participantIds) {
+                    throw Exception("You are not a participant in this chat")
+                }
 
-            // stores the individual message
-            transaction.set(
-                messageRef,
-                mapOf(
-                    "messageId" to messageRef.id,
-                    "chatId" to chatId,
-                    "senderId" to senderId,
-                    "recipientId" to recipientId,
-                    "message" to messageText,
-                    "timestamp" to FieldValue.serverTimestamp(),
-                    "messageType" to "TEXT",
-                    "imageUrl" to ""
+                val recipientId = when (senderId) {
+                    chat.entrantId -> chat.ownerId
+                    chat.ownerId -> chat.entrantId
+                    else -> throw Exception("Invalid sender")
+                }
+
+                transaction.set(
+                    messageRef,
+                    mapOf(
+                        "messageId" to messageRef.id,
+                        "chatId" to chatId,
+                        "senderId" to senderId,
+                        "recipientId" to recipientId,
+                        "message" to messageText,
+                        "timestamp" to FieldValue.serverTimestamp(),
+                        "messageType" to if (imageUrl.isNotBlank()) {
+                            "IMAGE"
+                        } else {
+                            "TEXT"
+                        },
+                        "imageUrl" to imageUrl
+                    )
                 )
-            )
 
-            // updates the chat preview shown, based on the most recent message
-            transaction.update(
-                chatRef,
-                mapOf(
-                    "lastMessage" to messageText,
-                    "lastMessageSender" to senderId,
-                    "lastMessageTimestamp" to FieldValue.serverTimestamp()
+                transaction.update(
+                    chatRef,
+                    mapOf(
+                        "lastMessage" to if (imageUrl.isNotBlank()) {
+                            "Photo"
+                        } else {
+                            messageText
+                        },
+                        "lastMessageSender" to senderId,
+                        "lastMessageTimestamp" to
+                                FieldValue.serverTimestamp()
+                    )
                 )
-            )
 
-            Unit
+                Unit
 
-        }.addOnSuccessListener {
-            onSuccess()
-        }.addOnFailureListener {
-            exception -> onFail(exception)
+            }.addOnSuccessListener {
+                onSuccess()
+            }.addOnFailureListener {
+                onFail(it)
+            }
+        }
+
+        if (imageUri == null) {
+
+            storeMessage("")
+
+        } else {
+
+            // Verify participation before uploading the image.
+            chatRef.get(Source.SERVER)
+
+                .addOnSuccessListener { document ->
+
+                    val chat = document.toObject(Chat::class.java)
+
+                    if (chat == null || senderId !in chat.participantIds) {
+                        onFail(Exception("Unable to access chat"))
+                        return@addOnSuccessListener
+                    }
+
+                    val imageReference = FirebaseStorage.getInstance()
+                        .reference
+                        .child("chatImages/$chatId/${messageRef.id}")
+
+                    imageReference.putFile(imageUri)
+
+                        .addOnSuccessListener {
+
+                            imageReference.downloadUrl
+
+                                .addOnSuccessListener { downloadUri ->
+                                    storeMessage(downloadUri.toString())
+                                }
+
+                                .addOnFailureListener {
+                                    onFail(it)
+                                }
+                        }
+
+                        .addOnFailureListener {
+                            onFail(it)
+                        }
+                }
+
+                .addOnFailureListener {
+                    onFail(it)
+                }
         }
     }
 

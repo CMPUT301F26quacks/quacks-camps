@@ -1,13 +1,19 @@
 package com.example.quackapp.View.User
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -15,6 +21,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -25,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -34,10 +42,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import coil.compose.AsyncImage
 import com.example.quackapp.Controller.ChatRepository
 import com.example.quackapp.Controller.DeviceIdGetter
 import com.example.quackapp.Controller.UserRepository
@@ -69,11 +80,22 @@ fun UserChat(
 
     var messageText by remember(chatId) { mutableStateOf("") }
 
+    var selectedImageUri by remember(chatId) { mutableStateOf<Uri?>(null) }
+
     var isSending by remember(chatId) { mutableStateOf(false) }
 
     var errorMessage by remember(chatId) { mutableStateOf<String?>(null) }
 
     val listState = rememberLazyListState()
+
+    val imagePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+
+        if (uri != null && !isSending) {
+            selectedImageUri = uri
+        }
+    }
 
     //Get Device ID
     LaunchedEffect(Unit) {
@@ -191,24 +213,71 @@ fun UserChat(
 
             errorMessage?.let { Text(text = it, color = Color.Red) }
 
+            selectedImageUri?.let { uri ->
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+
+                    AsyncImage(
+                        model = uri,
+                        contentDescription = "Selected attachment",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(80.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                    )
+
+                    TextButton(
+                        enabled = !isSending,
+                        onClick = {
+                            selectedImageUri = null
+                        }
+                    ) {
+                        Text("Remove")
+                    }
+                }
+            }
 
             //Send Message Bar
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+
+                IconButton(
+                    enabled = deviceId != null && !isSending,
+                    onClick = {
+
+                        imagePicker.launch(
+                            PickVisualMediaRequest(
+                                ActivityResultContracts.PickVisualMedia.ImageOnly
+                            )
+                        )
+                    }
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Attach image"
+                    )
+                }
+
                 OutlinedTextField(
                     value = messageText,
                     onValueChange = { messageText = it },
                     placeholder = { Text("Message...") },
                     maxLines = 4,
                     shape = RoundedCornerShape(24.dp),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    enabled = !isSending,
                 )
 
                 //Send Button
                 Button(
-                    enabled = deviceId != null && messageText.isNotBlank() && !isSending,
+                    enabled = deviceId != null &&
+                            !isSending && (
+                            messageText.isNotBlank() || selectedImageUri != null
+                                    ),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFFF2BA00),
                         contentColor = Color.White
@@ -222,10 +291,12 @@ fun UserChat(
                                 chatId = chatId,
                                 senderId = id,
                                 message = sentText,
+                                imageUri = selectedImageUri,
                                 //If Message Sends, reset message bar
                                 onSuccess = {
                                     isSending = false
-                                    if (messageText == sentText) messageText = ""
+                                    messageText = ""
+                                    selectedImageUri = null
                                 },
                                 //If not display error
                                 onFail = { exception ->
@@ -236,7 +307,9 @@ fun UserChat(
                         }
                     }
                 ) {
-                    Text("Send")
+                    Text(
+                        if (isSending) "Sending..." else "Send"
+                    )
                 }
             }
         }
@@ -271,10 +344,26 @@ fun MessageBubble(
             modifier = Modifier.widthIn(max = 280.dp)
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
-                Text(
-                    text = message.message,
-                    style = MaterialTheme.typography.bodyLarge
-                )
+                if (message.imageUrl.isNotBlank()) {
+
+                    AsyncImage(
+                        model = message.imageUrl,
+                        contentDescription = "Message attachment",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                    )
+                }
+
+                if (message.message.isNotBlank()) {
+
+                    Text(
+                        text = message.message,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
                 message.timestamp?.let { timestamp ->
                     val formatted =
                         SimpleDateFormat("h:mm a", LocalLocale.current.platformLocale)
