@@ -31,6 +31,9 @@ import com.example.quackapp.Controller.AdminCommunicationLogsController
 import com.example.quackapp.Controller.AdminConversationController
 import com.example.quackapp.Model.Message
 import java.text.DateFormat
+import coil.compose.AsyncImage
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.layout.ContentScale
 
 
 /**
@@ -210,10 +213,25 @@ fun MessageLogCard(
 
             HorizontalDivider()
 
-            Text(
-                text = message.message,
-                style = MaterialTheme.typography.bodyLarge
-            )
+            if (message.imageUrl.isNotBlank()) {
+
+                AsyncImage(
+                    model = message.imageUrl,
+                    contentDescription = "Message attachment",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(240.dp)
+                )
+            }
+
+            if (message.message.isNotBlank()) {
+
+                Text(
+                    text = message.message,
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
 
         }
     }
