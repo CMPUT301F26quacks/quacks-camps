@@ -479,22 +479,32 @@ class ReservationRepository private constructor() {
             .whereEqualTo("status", ReservationStatus.CONFIRMED.name)
             .get()
             .addOnSuccessListener { snapshot ->
-                val fetched = snapshot.documents.mapNotNull { it.toObject(Reservation::class.java) }
-                if (fetched.isNotEmpty()) {
-                    val fetchedIds = fetched.map { it.id }.toSet()
-                    val remaining = _reservations.value.filter { it.id !in fetchedIds }
-                    _reservations.value = fetched + remaining
-                    onResult(fetched)
-                } else {
-                    onResult(localMatches)
+                val list = snapshot.documents.mapNotNull { it.toObject(Reservation::class.java) }
+                if (list.isEmpty()) {
+                    onResult(emptyList())
+                    return@addOnSuccessListener
+                }
+
+                // Fetch the user's real name for each reservation
+                val updatedList = mutableListOf<Reservation>()
+                for (res in list) {
+                    db.collection("users").document(res.entrantDeviceId).get()
+                        .addOnSuccessListener { userDoc ->
+                            val realName = userDoc.getString("name") ?: res.entrantName
+                            updatedList.add(res.copy(entrantName = realName))
+
+                            // Return once all names are fetched
+                            if (updatedList.size == list.size) {
+                                _reservations.value = updatedList
+                                onResult(updatedList)
+                            }
+                        }
                 }
             }
-            .addOnFailureListener { e ->
-                Log.w("ReservationRepo", "Error fetching campsite reservations", e)
-                onResult(localMatches)
+            .addOnFailureListener {
+                onResult(emptyList())
             }
     }
-
     companion object {
         @Volatile
         private var instance: ReservationRepository? = null

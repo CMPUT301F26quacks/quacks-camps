@@ -377,7 +377,7 @@ fun OwnerCampDetails(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "${reservation.dateRange} (${reservation.entrantName})",
+                                        text = "User: ${reservation.entrantName}, Booked dates: ${reservation.dateRange}",
                                         fontSize = 16.sp,
                                         modifier = Modifier
                                             .weight(1f)
@@ -419,8 +419,9 @@ fun OwnerCampDetails(
                     )
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
+                        val displayedCount = if (currentLottery.status.name != "OPEN") 0 else viewModel.waitlistEntrants.size
                         Text(
-                            text = "Lottery Waitlist (${viewModel.waitlistEntrants.size})",
+                            text = "Lottery Waitlist ($displayedCount)",
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp
                         )
@@ -431,7 +432,7 @@ fun OwnerCampDetails(
                                 text = "No active lottery for this campsite.",
                                 fontSize = 16.sp
                             )
-                        } else if (viewModel.waitlistEntrants.isEmpty()) {
+                        } else if (currentLottery.status.name != "OPEN" || viewModel.waitlistEntrants.isEmpty()) {
                             Text(
                                 text = "No entrants have joined the waitlist yet.",
                                 fontSize = 16.sp
