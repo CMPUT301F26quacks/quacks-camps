@@ -154,11 +154,11 @@ fun OwnerCampDetails(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Row(
+            FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(4.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                horizontalArrangement = Arrangement.Center
             ) {
                 Card(
                     //location
@@ -170,7 +170,7 @@ fun OwnerCampDetails(
                         Text(text = viewModel.location, fontSize = 18.sp, color = Color.White)
                     }
                 }
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.width(8.dp))
 
                 Card(      //price
                     colors = CardDefaults.cardColors(containerColor = Color(0xFF248AFF)),
@@ -185,7 +185,7 @@ fun OwnerCampDetails(
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.width(8.dp))
 
                 Card(   //capacity
                     colors = CardDefaults.cardColors(containerColor = Color(0xFF248AFF)),
@@ -221,11 +221,12 @@ fun OwnerCampDetails(
             }
             Spacer(modifier = Modifier.height(8.dp))
             Row(
-                modifier = Modifier.padding(horizontal = 16.dp),
-//                horizontalArrangement = Arrangement.SpaceBetween
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-
-                Column() {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(text = "Amenities:", fontSize = 30.sp)
                     if (viewModel.features == listOf("")) {
                         Text(text = "No listed amenities/features", fontSize = 24.sp)
@@ -249,7 +250,7 @@ fun OwnerCampDetails(
                     }
                 }
                 Spacer(Modifier.width(4.dp))
-                Column() {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(text = "Rules:", fontSize = 30.sp)
                     if (viewModel.rules == listOf("")) {
                         Text(text = "No listed rules", fontSize = 24.sp)
