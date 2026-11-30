@@ -2,6 +2,7 @@ package com.example.quackapp.View.Entrant
 
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,7 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
@@ -31,8 +31,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -49,7 +47,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -83,15 +80,15 @@ import com.example.quackapp.Model.Reservation
 import com.example.quackapp.Model.ReservationCsvExporter
 import com.example.quackapp.Model.ReservationRepository
 import com.example.quackapp.R
-import com.example.quackapp.View.CampsitePolicyConfirmation
+import com.example.quackapp.View.AppPolicyConfirmation
 import kotlinx.coroutines.launch
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
 
 import com.example.quackapp.View.DateRangePickerField
+import com.example.quackapp.View.toDateRangeMillis
 import com.example.quackapp.View.toDisplayDate
 import com.example.quackapp.View.todayUtcMillis
 
@@ -120,7 +117,7 @@ enum class ConfirmationDeliveryPreference(val label: String) {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EntrantActiveCampsites(
+fun EntrantReservationHistory(
     navController: NavController,
     repository: ReservationRepository = remember { ReservationRepository.getInstance() },
     notificationRepo: NotificationRepository = remember { NotificationRepository.getInstance() }
@@ -130,7 +127,6 @@ fun EntrantActiveCampsites(
     val reservations by repository.reservations.collectAsState()
     val offers by repository.offers.collectAsState()
     val notifications by notificationRepo.notifications.collectAsState()
-
     var deviceId by remember { mutableStateOf("") }
 
     // Live sync of this entrant's reservations, lottery offers and notifications with Cloud Firestore
@@ -322,7 +318,7 @@ fun EntrantActiveCampsites(
                             campsiteId = campsite.campsiteId,
                             chosenDate = chosenDate,
                             numGuests = numGuests,
-                            deviceId = deviceId
+                            deviceId = deviceId,
                         )
                         if (res != null) {
                             confirmedReservationForDialog = res
@@ -841,14 +837,14 @@ fun LotteryOfferCard(
                 Box(
                     modifier = Modifier
                         .background(
-                            color = MaterialTheme.colorScheme.primary,
+                            color = Color(0xFFFFC107),
                             shape = RoundedCornerShape(16.dp)
                         )
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
                         text = "LOTTERY WINNER",
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = MaterialTheme.colorScheme.primary,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
@@ -912,33 +908,36 @@ fun LotteryOfferCard(
                 text = "Available Dates for Stay:",
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.primary
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            // From cohen: why would there be multiple date ranges???
 
-            offer.availableDateRanges.forEach { dateRange ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { selectedDateRange = dateRange }
-                        .padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RadioButton(
-                        selected = (selectedDateRange == dateRange),
-                        onClick = { selectedDateRange = dateRange }
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(text = dateRange, fontSize = 14.sp)
-                }
-            }
+//            offer.availableDateRanges.forEach { dateRange ->
+//                Row(
+//                    modifier = Modifier
+//                        .fillMaxWidth()
+//                        .clickable { selectedDateRange = dateRange }
+//                        .padding(vertical = 4.dp),
+//                    verticalAlignment = Alignment.CenterVertically
+//                ) {
+//                    RadioButton(
+//                        selected = (selectedDateRange == dateRange),
+//                        onClick = { selectedDateRange = dateRange }
+//                    )
+//                    Spacer(modifier = Modifier.width(6.dp))
+//                    Text(text = dateRange, fontSize = 14.sp)
+//                }
+//            }
 
             var customStartMillis by remember { mutableStateOf<Long?>(null) }
             var customEndMillis by remember { mutableStateOf<Long?>(null) }
-
-            // Reusing shared DateRangePickerField (US 01.04.01 / Figma calendar booking)
+            val allowedDates = remember(offer.availableDateRanges) {
+                offer.availableDateRanges.flatMap { range ->
+                    val (s, e) = range.toDateRangeMillis() ?: return@flatMap emptyList<Long>()
+                    (s..e step 86_400_000L).toList()        // one value per day, start and end included
+                }
+            }            // Reusing shared DateRangePickerField (US 01.04.01 / Figma calendar booking)
             DateRangePickerField(
-                label = "Pick Custom Dates",
+                label = "Pick Dates",
                 startMillis = customStartMillis,
                 endMillis = customEndMillis,
                 minDateMillis = todayUtcMillis(),
@@ -951,6 +950,7 @@ fun LotteryOfferCard(
                         selectedDateRange = formattedRange
                     }
                 },
+                allowedDates = allowedDates,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp)
@@ -1010,23 +1010,34 @@ fun LotteryOfferCard(
             }
 
             Spacer(modifier = Modifier.height(14.dp))
-
+            var numNights by remember { mutableIntStateOf(0) }
+            if (customStartMillis != null && customEndMillis != null){
+                numNights = ((customEndMillis!! - customStartMillis!! + 86400000) / 86400000).toInt()
+            }
             // Estimated Total
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text("Estimated Total (2 nights):", fontWeight = FontWeight.Medium)
-                Text(
-                    "$${String.format(Locale.US, "%.2f", currentCampsite.pricePerNight * 2)} CAD",
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+            AnimatedVisibility(numNights > 0) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("Estimated Total (${numNights} nights):", fontWeight = FontWeight.Medium)
+                    Text(
+                        "$${
+                            String.format(
+                                Locale.US,
+                                "%.2f",
+                                currentCampsite.pricePerNight * numNights
+                            )
+                        } CAD",
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFEF0000)
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            CampsitePolicyConfirmation(
+            AppPolicyConfirmation(
                 rules = emptyList(),
                 policyText = "Have fun",
                 checked = policyAccepted,
@@ -1049,6 +1060,7 @@ fun LotteryOfferCard(
                 }
 
                 Button(
+                    colors = ButtonDefaults.buttonColors(Color(0xFFFF9800)),
                     onClick = {
                         if (selectedDateRange.isNotBlank()) {
                             onConfirm(currentCampsite, selectedDateRange, guestCount)

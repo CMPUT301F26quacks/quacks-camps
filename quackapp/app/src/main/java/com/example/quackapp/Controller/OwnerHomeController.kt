@@ -283,7 +283,7 @@ class OwnerHomeController(savedStateHandle: SavedStateHandle): ViewModel(){
     fun validateSelection(): Boolean{
         val invalid = ownedCamps.value.filter { it.campId in _selectedIds.value && !it.lotteryId.isNullOrEmpty() }
         if (invalid.isNotEmpty()) {
-            createLotteryError = "Already in a lottery: ${invalid.joinToString { it.name }}"
+            createLotteryError = "Already in a lottery or being booked: ${invalid.joinToString { it.name }}"
             return false
         }
         return true

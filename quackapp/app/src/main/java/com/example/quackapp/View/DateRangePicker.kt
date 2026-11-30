@@ -15,6 +15,39 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import java.text.ParseException
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
+
+/**
+ * Turns a date in form MMM DD, YYYY into UTC-midnight millis, the same value the date picker uses.
+ * @return the millis, or null if the text isn't a valid date
+ */
+fun String.toUtcMillis(locale: Locale = Locale.getDefault()): Long? {
+    val format = SimpleDateFormat("MMM d, yyyy", locale).apply {
+        timeZone = TimeZone.getTimeZone("UTC")
+        isLenient = false // "Dec 45, 2026" fails instead of rolling over
+    }
+    return try {
+        format.parse(trim())?.time
+    } catch (e: ParseException) {
+        null
+    }
+}
+
+/**
+ * Turns a range in form MMM DD, YYYY - MMM DD, YYYY into (start, end) millis.
+ * Accepts the en dash your field displays or a plain hyphen.
+ * @return the pair, or null if either side isn't a valid date
+ */
+fun String.toDateRangeMillis(locale: Locale = Locale.getDefault()): Pair<Long, Long>? {
+    val parts = split("–", "-").map { it.trim() }
+    if (parts.size != 2) return null
+    val start = parts[0].toUtcMillis(locale) ?: return null
+    val end = parts[1].toUtcMillis(locale) ?: return null
+    return start to end
+}
 
 /**
  * Function which turns a a date stored as millis (type Long)
@@ -44,7 +77,10 @@ fun todayUtcMillis(): Long {
     return utc.timeInMillis
 }
 
+private const val DAY_MS = 86_400_000L
 
+// Compare by day, so a timestamp that isn't exactly midnight still matches its date
+private fun Long.toUtcDay(): Long = Math.floorDiv(this, DAY_MS)
 /**
  * Composable function for creating a popup calendar to select dates from
  */
@@ -56,9 +92,12 @@ fun DateRangePickerField(
     endMillis: Long?,
     onRangeSelected: (Long?, Long?) -> Unit,
     modifier: Modifier = Modifier,
-    minDateMillis: Long? = null
+    minDateMillis: Long? = null,
+    allowedDates: List<Long>? = null
 ) {
     var showPicker by remember { mutableStateOf(false) }
+    // built once per list, not on every tap
+    val allowedDays = remember(allowedDates) { allowedDates?.map { it.toUtcDay() }?.toSet() }
 
     val text = if (startMillis != null && endMillis != null)
         "${startMillis.toDisplayDate()} – ${endMillis.toDisplayDate()}" else ""
@@ -84,9 +123,12 @@ fun DateRangePickerField(
         val state = rememberDateRangePickerState(
             initialSelectedStartDateMillis = startMillis,
             initialSelectedEndDateMillis = endMillis,
+            // open on the first allowed month instead of today
+            initialDisplayedMonthMillis = startMillis ?: allowedDates?.minOrNull() ?: minDateMillis,
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(utcTimeMillis: Long) =
-                    minDateMillis == null || utcTimeMillis >= minDateMillis
+                    (minDateMillis == null || utcTimeMillis >= minDateMillis) &&
+                            (allowedDays == null || utcTimeMillis.toUtcDay() in allowedDays)
             }
         )
         DatePickerDialog(

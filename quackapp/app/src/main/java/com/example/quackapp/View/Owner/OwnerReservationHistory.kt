@@ -79,13 +79,12 @@ fun OwnerReservationHistory(
         if (ownerCampsiteIds.isEmpty()) emptyList()
         else reservations.filter { it.campsiteId in ownerCampsiteIds }
     }
-
-    LaunchedEffect(ownerCampsiteIds) {
-        if (ownerCampsiteIds.isNotEmpty()) {
-            ownerCampsiteIds.forEach { campId ->
-                repository.syncReservationsForCampsite(campId)
-            }
+    // like launched effect but also does cleanup and on key change
+    DisposableEffect(ownerCampsiteIds) {
+        val registrations = ownerCampsiteIds.mapNotNull { campId ->
+            repository.listenToReservationsForCampsite(campId)
         }
+        onDispose { registrations.forEach { it.remove() } }
     }
 
 

@@ -137,7 +137,7 @@ fun OwnerCampDetails(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 4.dp),
+                    .padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -160,7 +160,8 @@ fun OwnerCampDetails(
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                Card(   //location
+                Card(
+                    //location
                     colors = CardDefaults.cardColors(containerColor = Color(0xFF248AFF)),
                     shape = RoundedCornerShape(8.dp),
                 ) {
@@ -219,38 +220,56 @@ fun OwnerCampDetails(
                 Text(text = viewModel.cancellationPolicy, fontSize = 24.sp)
             }
             Spacer(modifier = Modifier.height(8.dp))
-            Text(text = "Amenities:", fontSize = 30.sp)
-            Column() {
-                if (viewModel.features == listOf("")) {
-                    Text(text = "No listed amenities/features", fontSize = 24.sp)
-                    Spacer(modifier = Modifier.height(8.dp))
-                } else {
-                    viewModel.features.forEachIndexed { index, value ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = value,
-                                fontSize = 24.sp,
-                                modifier = Modifier.testTag("amenity${index + 1}")
-                            )
-                            Spacer(Modifier.width(8.dp))
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp),
+//                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+
+                Column() {
+                    Text(text = "Amenities:", fontSize = 30.sp)
+                    if (viewModel.features == listOf("")) {
+                        Text(text = "No listed amenities/features", fontSize = 24.sp)
+                        Spacer(modifier = Modifier.height(8.dp))
+                    } else {
+                        viewModel.features.forEachIndexed { index, value ->
+                            Row() {
+                                Text(
+                                    text = "\u2022",
+                                    modifier = Modifier.padding(end = 8.dp)
+                                )
+                                Text(
+                                    text = value,
+                                    fontSize = 24.sp,
+                                    modifier = Modifier
+                                        .testTag("amenity${index + 1}")
+                                )
+                                Spacer(Modifier.width(8.dp))
+                            }
                         }
                     }
                 }
-            }
-            Text(text = "Rules:", fontSize = 30.sp)
-            Column() {
-                if (viewModel.rules == listOf("")) {
-                    Text(text = "No listed rules", fontSize = 24.sp)
-                    Spacer(modifier = Modifier.height(8.dp))
-                } else {
-                    viewModel.rules.forEachIndexed { index, value ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = "\tRule ${index + 1}: $value",
-                                fontSize = 24.sp,
-                                modifier = Modifier.testTag("rule${index + 1}")
-                            )
-                            Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(4.dp))
+                Column() {
+                    Text(text = "Rules:", fontSize = 30.sp)
+                    if (viewModel.rules == listOf("")) {
+                        Text(text = "No listed rules", fontSize = 24.sp)
+                        Spacer(modifier = Modifier.height(8.dp))
+                    } else {
+                        viewModel.rules.forEachIndexed { index, value ->
+                            Row() {
+                                Text(
+                                    text = "\u2022",
+                                    modifier = Modifier.padding(end = 8.dp)
+                                )
+                                Text(
+                                    text = value,
+                                    fontSize = 24.sp,
+                                    modifier = Modifier
+                                        .testTag("rule${index + 1}")
+                                        .weight(1f)
+                                )
+                                Spacer(Modifier.width(8.dp))
+                            }
                         }
                     }
                 }
