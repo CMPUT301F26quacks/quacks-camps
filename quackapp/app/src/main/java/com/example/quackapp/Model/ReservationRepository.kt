@@ -20,6 +20,9 @@ import kotlin.coroutines.cancellation.CancellationException
  *
  * Outstanding: lottery offers are created by the lottery draw (US 02.05.01, not on dev yet).
  * Date ranges are stored as display strings, so overlap checks are not possible yet.
+ *
+ * I used Claude to help write the first draft of the confirm/decline/cancel functions, then I connected
+ * them to Firestore and cleaned them up.
  */
 class ReservationRepository private constructor() {
 

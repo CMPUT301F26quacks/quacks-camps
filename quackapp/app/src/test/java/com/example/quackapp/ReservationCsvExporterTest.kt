@@ -11,6 +11,9 @@ import org.junit.Test
 /**
  * Unit tests for [ReservationCsvExporter] validating:
  * - US 01.05.02: As an entrant, I want to receive reservation by downloadable CSV.
+ *
+ * I used Claude to help write the first draft of some of these tests.
+ * The file name tests at the bottom are mine.
  */
 class ReservationCsvExporterTest {
 

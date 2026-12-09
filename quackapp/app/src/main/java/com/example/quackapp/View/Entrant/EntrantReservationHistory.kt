@@ -114,6 +114,9 @@ enum class ConfirmationDeliveryPreference(val label: String) {
  * - US 01.05.02: Receive reservation by notification or downloadable CSV.
  * - US 01.06.01: View list of active reservations.
  * - US 01.06.02: View list of past reservations.
+ *
+ * I used Claude to help write the first draft of some of the dialogs and reservation cards on this screen,
+ * then I changed them and hooked them up to Firestore.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

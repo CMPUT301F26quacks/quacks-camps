@@ -20,6 +20,9 @@ import org.junit.Assert.fail
  * - US 01.03.02: Receive notification when losing campsite lottery.
  * - US 01.05.02: Receive reservation confirmation notification.
  * - US 01.10.01: Respect user notification opt-out preferences.
+ *
+ * I used Claude to help write the first draft of some of these tests.
+ * I updated them myself after I took out the fake notifications.
  */
 class NotificationRepositoryTest {
 

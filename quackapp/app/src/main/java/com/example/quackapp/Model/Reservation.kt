@@ -33,6 +33,9 @@ enum class ReservationStatus {
  * @property totalPrice Total booking cost in CAD.
  * @property status Current status of the reservation.
  * @property createdAt Epoch millisecond timestamp of reservation creation.
+ *
+ * I used Claude to help write the first draft of this class and its comments.
+ * I added default values to the fields after so Firestore can load them.
  */
 data class Reservation(
     val id: String = UUID.randomUUID().toString(),
