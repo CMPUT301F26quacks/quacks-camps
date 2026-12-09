@@ -10,6 +10,9 @@ package com.example.quackapp.Model
  * @param email Contact email address.
  * @param phoneNumber Contact telephone number.
  * @param notificationsEnabled Whether the entrant opts into push/in-app notifications.
+ *
+ * I used Claude to help write the first draft of the helper functions in this class.
+ * I hooked them up to the notification and CSV code myself and made entrants get the ENTRANT role by default.
  */
 class Entrant(
     deviceId: String,

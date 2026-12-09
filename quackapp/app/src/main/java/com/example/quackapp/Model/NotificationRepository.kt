@@ -21,6 +21,8 @@ import kotlin.math.exp
  * - Encapsulates notification payload (type, message, timestamp, status).
  * - Dispatches lottery win/loss alerts, booking confirmations, and cancellations.
  * - Respects user notification opt-out preferences (US 01.10.01).
+ *
+ * I used Claude to help write the first draft of the notify functions, I added the Firestore syncing after.
  */
 class NotificationRepository private constructor() {
 

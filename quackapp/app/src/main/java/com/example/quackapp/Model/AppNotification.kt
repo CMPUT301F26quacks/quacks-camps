@@ -41,6 +41,9 @@ enum class NotificationType {
  * @property relatedLotteryId ID of the associated lottery
  * @property relatedCampsiteId ID of the associated campsite
  * @property announcementId Shared ID for notifications sent as part of the same announcement, for mass anouncements
+ *
+ * I used Claude to help write the first draft of this class and its comments.
+ * I added default values to the fields after so Firestore can load them.
  */
 data class AppNotification(
     val id: String = UUID.randomUUID().toString(),

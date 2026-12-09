@@ -20,6 +20,9 @@ import org.junit.Test
  * - US 01.04.03: Entrant declines reservation offer.
  * - US 01.05.01: Entrant receives reservation confirmation.
  * - US 01.06.01: Entrant views active reservations.
+ *
+ * I used Claude to help write the first draft of some of these tests.
+ * I updated them myself after I took out the fake data, and I wrote the sorting test.
  */
 class ReservationRepositoryTest {
 

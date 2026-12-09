@@ -14,6 +14,9 @@ import java.util.Locale
  * Utility for exporting and downloading campsite reservations as CSV files.
  * Implements requirements for:
  * - US 01.05.02: As an entrant, I want to receive reservation by notification or downloadable CSV.
+ *
+ * I used Claude to help write the first draft of the CSV formatting functions.
+ * I changed the file name part myself so it uses the campsite name and date.
  */
 object ReservationCsvExporter {
 

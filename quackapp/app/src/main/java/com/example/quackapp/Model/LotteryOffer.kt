@@ -49,6 +49,9 @@ data class CampsiteSummary(
  * @property availableDateRanges List of available dates/weekends to book.
  * @property status Current response status of this offer.
  * @property expiresAt Epoch timestamp when this offer expires.
+ *
+ * I used Claude to help write the first draft of this class and its comments.
+ * I added default values to the fields after so Firestore can load them.
  */
 data class LotteryOffer(
     val id: String = UUID.randomUUID().toString(),
